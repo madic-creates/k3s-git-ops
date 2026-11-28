@@ -1,4 +1,13 @@
 ---
+# DRAFT, NOT DEPLOYED: this file is not listed in kustomization.yaml, so
+# none of these policies exist in the cluster and Longhorn pods currently run
+# without CiliumNetworkPolicies. Review before enabling: several rules use
+# empty endpoint selectors ({}), which in a namespaced policy only match the
+# longhorn namespace, not "all pods".
+#
+# The VersityGW policy is not part of this draft; it lives in
+# apps/versitygw/k8s.np.versitygw.yaml (ArgoCD app 16-versitygw). A second
+# copy here would make two applications own the same object.
 # Network Policy for Longhorn UI
 # The Longhorn UI provides the web interface for managing Longhorn storage.
 # It needs to receive traffic from Traefik ingress controller.
@@ -514,56 +523,3 @@ spec:
     - matchLabels:
         k8s:longhorn.io/component: instance-manager
         k8s:io.kubernetes.pod.namespace: longhorn
----
-# Network Policy for VersityGW (S3 Gateway)
-# VersityGW provides S3-compatible API access to Longhorn volumes.
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: versitygw
-  namespace: longhorn
-  annotations:
-    argocd.argoproj.io/sync-wave: "16"
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: versitygw
-  ingress:
-  # Allow Traefik to reach VersityGW
-  - fromEndpoints:
-    - matchLabels:
-        k8s:app.kubernetes.io/instance: traefik-kube-system
-        k8s:io.kubernetes.pod.namespace: kube-system
-    toPorts:
-    - ports:
-      - port: "7070"
-        protocol: TCP
-  # Allow access from any pod that needs S3 access
-  - fromEndpoints:
-    - {}
-  egress:
-  # Allow DNS resolution via CoreDNS
-  - toEndpoints:
-    - matchLabels:
-        k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: kube-system
-        k8s:io.kubernetes.pod.namespace: kube-system
-        k8s:k8s-app: kube-dns
-    toPorts:
-    - ports:
-      - port: "53"
-        protocol: UDP
-      - port: "53"
-        protocol: TCP
-  # Allow access to instance managers for volume data
-  - toEndpoints:
-    - matchLabels:
-        k8s:longhorn.io/component: instance-manager
-        k8s:io.kubernetes.pod.namespace: longhorn
-  # Allow access to share managers
-  - toEndpoints:
-    - matchExpressions:
-      - key: k8s:app
-        operator: In
-        values:
-        - share-manager
-      k8s:io.kubernetes.pod.namespace: longhorn
