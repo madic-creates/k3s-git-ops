@@ -42,8 +42,14 @@ spec:
             value: "yes"
           - name: ACCEPTED_NETWORKS
             value: "192.168.1.0/24, 10.42.0.0/16"
+          # Rendered 1:1 into smtp_tls_security_level. "may" was opportunistic:
+          # with smtp_sasl_security_options = noanonymous, a stripped STARTTLS
+          # would send the SMTP login in plaintext. "secure" requires TLS and a
+          # certificate matching the relay host (checked 2026-11-28 with
+          # openssl -verify_hostname: chain and name verify). On a verification
+          # failure Postfix defers and retries instead of sending insecurely.
           - name: TLS_VERIFY
-            value: "may"
+            value: "secure"
           - name: SMTP_LOGIN
             valueFrom:
               secretKeyRef:
