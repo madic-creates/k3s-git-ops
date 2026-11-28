@@ -7,9 +7,10 @@ metadata:
 spec:
   # Selects on `app` only, so traffic reaches whichever model Deployment is
   # currently scaled up (qwen2.5-coder, andy-4 or qwen3.5-9b).
-  # The single node GPU acts as a mutex: only one model pod can be Running at
-  # a time, the others stay Pending, so this Service never load-balances
-  # across two different models.
+  # A required podAntiAffinity on app=llama-cpp in every model Deployment
+  # keeps only one model pod Running at a time (the others stay Pending), so
+  # this Service never load-balances across two different models. The GPU
+  # alone no longer guarantees that: it is time-sliced into 2 slots.
   selector:
     app: llama-cpp
   ports:

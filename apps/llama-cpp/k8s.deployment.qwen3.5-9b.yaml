@@ -20,7 +20,8 @@ spec:
   replicas: 0
   revisionHistoryLimit: 2
   strategy:
-    # Single-tenant GPU; rolling would deadlock on nvidia.com/gpu.
+    # One model pod at a time (see podAntiAffinity below); a rolling
+    # update would deadlock on it.
     type: Recreate
   selector:
     matchLabels:
@@ -33,6 +34,20 @@ spec:
         model: qwen3.5-9b
     spec:
       runtimeClassName: nvidia
+      # One model pod at a time, enforced by the scheduler. The GPU used to be
+      # the mutex, but node04's GPU is time-sliced into 2 slots (shared with
+      # snapotter), so whenever snapotter is not holding its slot a second
+      # model pod would start: the llama-cpp Service would then alternate
+      # requests between two different models, and both would share the 8 GB
+      # VRAM without isolation. Recreate removes the old pod first, so this
+      # does not block rollouts.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: llama-cpp
+              topologyKey: kubernetes.io/hostname
       nodeSelector:
         node-role/workload: zfs
       initContainers:
