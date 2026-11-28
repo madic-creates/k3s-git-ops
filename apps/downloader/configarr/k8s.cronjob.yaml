@@ -29,7 +29,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: configarr
-              image: ghcr.io/raydak-labs/configarr:1.40.0
+              image: ghcr.io/raydak-labs/configarr:1.41.0
               env:
                 - name: TZ
                   value: "Europe/Berlin"
