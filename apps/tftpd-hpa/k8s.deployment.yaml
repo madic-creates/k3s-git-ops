@@ -29,8 +29,12 @@ spec:
             value: "4"
           - name: TZ
             value: "Europe/Berlin"
+          # "1" adds --create, letting any LAN host (hostNetwork, TFTP has no
+          # auth) upload new files into /vol_raidz1/images, which also holds
+          # the PXE boot files and is served by gostatic. Only reads (RRQ) are
+          # used: the pod log since 2026-07-23 shows 24 RRQ and no WRQ.
           - name: CREATE
-            value: "1"
+            value: "0"
         resources:
           requests:
             cpu: 10m
