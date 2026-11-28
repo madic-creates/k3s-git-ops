@@ -1,0 +1,48 @@
+---
+# nebula-sync holds the admin passwords of all three Pi-holes
+# (nebula-sync-config) and was not selected by any policy: the dns namespace
+# has no default deny, and the chart NetworkPolicies only cover the Pi-hole
+# pods. It only talks to the Pi-hole web APIs (PRIMARY/REPLICAS are
+# http://pihole-web, http://pihole-02-web, http://pihole-03-web; the Services
+# map 80 to the pod's http port 80) and needs DNS for those names.
+# The Pi-hole NetworkPolicies already admit app=nebula-sync on 80/443.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nebula-sync
+  namespace: dns
+  annotations:
+    # Same wave as the nebula-sync Deployment (after all Pi-holes).
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  endpointSelector:
+    matchLabels:
+      app: nebula-sync
+  # nebula-sync serves nothing. An empty rule enables ingress enforcement
+  # without allowing anything, as in the namespaces' default-deny policies.
+  ingress:
+    - {}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: kube-system
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Pi-hole web API of all releases (pihole-02 and -03 use nameOverride)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: dns
+          matchExpressions:
+            - key: k8s:app.kubernetes.io/name
+              operator: In
+              values: [pihole, pihole-02, pihole-03]
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
