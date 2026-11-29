@@ -43,7 +43,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: rest-server
-          image: restic/rest-server:0.14.0
+          image: restic/rest-server:0.15.0
           imagePullPolicy: IfNotPresent
           # The image's CMD is `rest-server` only — without an
           # ENTRYPOINT, K8s `args:` would replace CMD and `exec` would
