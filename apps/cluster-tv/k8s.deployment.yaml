@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cluster-tv
-          image: ghcr.io/madic-creates/cluster-tv:latest@sha256:870c88bdc64be4799c5bf5544cf3f4f28032f485a291611c03b779acdb20ce72
+          image: ghcr.io/madic-creates/cluster-tv:latest@sha256:245d904ecae6486c2a0fd1ad631f9811a29d396dafc9001d5a1db0c2d73afcb6
           ports:
             - containerPort: 8080
               name: http
