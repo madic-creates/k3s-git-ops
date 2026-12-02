@@ -1,0 +1,153 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-cpp-bonsai-27b
+  namespace: llama-cpp
+  labels:
+    app: llama-cpp
+    model: bonsai-27b
+spec:
+  # Starts at 0 so the GPU stays available to the other model Deployments.
+  # Switch on demand with `kubectl scale`; replicas is ignored by ArgoCD (see
+  # apps/argo-cd-apps/65-llama-cpp.yaml) so no git sync is needed:
+  #   kubectl -n llama-cpp scale deploy/llama-cpp-qwen2.5-coder --replicas=0
+  #   kubectl -n llama-cpp scale deploy/llama-cpp-bonsai-27b    --replicas=1
+  # Ternary Bonsai 2.5 27B (Q2_0, ~7.7 GB) is an EXPERIMENT on the 8 GiB
+  # RTX 3060 Ti: the weights do not fit next to the KV cache, so --fit offloads
+  # some layers to system RAM and generation will be slow. The smaller PTQ1_0
+  # (~6.0 GB) and PQ2_0 files need PrismML's llama.cpp fork, which the
+  # upstream image below does not include. Text-only: the mmproj vision file
+  # is not loaded to save VRAM.
+  replicas: 0
+  revisionHistoryLimit: 2
+  strategy:
+    # Single-tenant GPU; rolling would deadlock on nvidia.com/gpu.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llama-cpp
+      model: bonsai-27b
+  template:
+    metadata:
+      labels:
+        app: llama-cpp
+        model: bonsai-27b
+    spec:
+      runtimeClassName: nvidia
+      nodeSelector:
+        node-role/workload: zfs
+      initContainers:
+        # Fail fast with a clear error if the operator forgot to stage the
+        # GGUF, or if the file got truncated. Cheaper than a CrashLoop on the
+        # main container, which buries the cause in llama.cpp logs.
+        # SHA256 pinned from huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF
+        # (Ternary-Bonsai-2.5-27B-Q2_0.gguf). Stage it on the node first:
+        #   /vol_raidz1/downloads/llama-cpp/models/
+        - name: verify-model
+          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              MODEL=/models/Ternary-Bonsai-2.5-27B-Q2_0.gguf
+              EXPECTED_SHA256=84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa
+              test -f "$MODEL" || { echo "model file missing: $MODEL"; exit 1; }
+              # GGUF magic number is the ASCII string "GGUF" at offset 0
+              head -c4 "$MODEL" | grep -q '^GGUF' || {
+                echo "not a GGUF file (header mismatch)"; exit 1; }
+              echo "$EXPECTED_SHA256  $MODEL" | sha256sum -c -
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+      containers:
+        - name: llama-cpp
+          image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:748b8561f64c23e7314af553d51d072831822e4856c75abac3647e5988fdb366
+          args:
+            - --model
+            - /models/Ternary-Bonsai-2.5-27B-Q2_0.gguf
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            # --n-gpu-layers is intentionally unset: --fit (default on) keeps
+            # all layers on the GPU if weights + KV cache fit, and otherwise
+            # offloads layers to the CPU (with a log line). Small context on
+            # purpose: the weights alone nearly fill the 8 GiB card.
+            - --ctx-size
+            - "8192"
+            - --cache-type-k
+            - q8_0
+            - --cache-type-v
+            - q8_0
+            - --parallel
+            - "1"
+            # Hard cap for requests that send no max_tokens; the model docs
+            # suggest a high cap so thinking does not cut off the answer.
+            - --n-predict
+            - "16384"
+            - --flash-attn
+            - "on"
+            # PrismML's recommended sampling for thinking mode. --min-p 0 must
+            # be explicit, llama.cpp otherwise applies 0.05. Clients can still
+            # override per request.
+            - --temp
+            - "1.0"
+            - --top-p
+            - "0.95"
+            - --top-k
+            - "20"
+            - --min-p
+            - "0.0"
+            - --api-key-file
+            - /etc/llama-cpp/api-key
+            - --alias
+            - bonsai-27b
+            - --jinja
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: "2"
+              memory: 8Gi
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              # Layers that do not fit in VRAM live in (mmap'd) system RAM.
+              memory: 20Gi
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: api-key
+              mountPath: /etc/llama-cpp
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 120  # cold model load can be slow
+            periodSeconds: 30
+            failureThreshold: 6
+      volumes:
+        - name: models
+          hostPath:
+            path: /vol_raidz1/downloads/llama-cpp/models
+            type: Directory
+        - name: api-key
+          secret:
+            secretName: llama-cpp-env
+            defaultMode: 0400
+            items:
+              - key: API_KEY
+                path: api-key
