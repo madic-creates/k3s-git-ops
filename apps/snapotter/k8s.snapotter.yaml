@@ -58,7 +58,8 @@ spec:
                 name: snapotter
           env:
             # Cluster Redis (databases ns, no auth, maxmemory-policy noeviction
-            # as BullMQ requires). db 1-3 are used by other apps.
+            # as BullMQ requires). DB index map: 1 authelia, 2 paperless-ngx,
+            # 3 ntfy-alertmanager, 4 snapotter, 5 open-webui (disabled).
             - name: REDIS_URL
               value: redis://redis-master.databases.svc.cluster.local:6379/4
             - name: AUTH_ENABLED

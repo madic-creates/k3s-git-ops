@@ -19,6 +19,7 @@ real -- a label would be readable by anyone with dashboard access and would be
 copied into every backup of the TSDB.
 """
 
+import http.client
 import json
 import os
 import sys
@@ -180,7 +181,18 @@ def poll_loop(latitude, longitude):
             poll_once(latitude, longitude)
             delay = POLL_INTERVAL_SECONDS
             backoff = POLL_RETRY_MIN_SECONDS
-        except (urllib.error.URLError, RuntimeError, ValueError, KeyError) as error:
+        # OSError covers URLError plus the socket errors (TimeoutError,
+        # ConnectionResetError) that urlopen does not wrap once the request has
+        # been sent; HTTPException covers RemoteDisconnected and IncompleteRead
+        # from reading the response. Any of them escaping here would end this
+        # daemon thread while /metrics keeps serving the last values.
+        except (
+            OSError,
+            http.client.HTTPException,
+            RuntimeError,
+            ValueError,
+            KeyError,
+        ) as error:
             # Never log the query string: it carries the coordinates.
             STATE.record_failure()
             delay = backoff

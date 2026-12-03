@@ -19,7 +19,7 @@ extraEnvFrom:
 websocket:
     enabled: true
     manager: redis
-    url: ENC[AES256_GCM,data:6a+JFRdoqBZuGnPd6fBYoRRL1QMevGa/HhOrQApWuO1VUeU06SdOFiXQtte3PSkPSOK30Y/jFA==,iv:Y8XBCNjBUPE2RKLCKq6nm8k2d2SMSthXFqluUNpxKYs=,tag:5wok3QaCqhRjps9vhHDX7A==,type:str]
+    url: ENC[AES256_GCM,data:p7tN6EYfT1yxFK3BAXE8EOiWaANFHK7oROiLXjSM+M0kJkEEKYMayMJlyjneo4FJh253y0CMGQ==,iv:XFHus+eokmOdzlE4rgBLuOuNcKOgyrBYFrrdZq0ZpiM=,tag:d6PheaoGPeiPQwXJ4uQxhA==,type:str]
     redis:
         enabled: false
 sops:
@@ -43,6 +43,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
     encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
-    lastmodified: "2026-05-20T13:44:42Z"
-    mac: ENC[AES256_GCM,data:ZdQVHybddv3xuIHXZL1oqy2iqGuKdRPTtEN4ceBsB8WdIbd/ErYVWj9PziQWCtrFGvpUgi4WA73Pcl1G1V8VX/zE/v8JLlVBRdmQ8r7DXHl7m7Ze5tWh/desI9+F6CD8QD1AulfTpSA91ja9wj92SG3um3KcZw/LXRZX3IY+ze8=,iv:8fXMN32aA5KBGcyo6GAlMQ7iEe6h+cs6Y/WyWd/IL5Q=,tag:jvdrf6Q5Z5iC+f+9vlheNg==,type:str]
-    version: 3.13.0
+    lastmodified: "2026-11-28T14:15:01Z"
+    mac: ENC[AES256_GCM,data:8XeX1J+5QmTiVyqRaleFnRMFWD9v4WeASu7c6SNORjw4CQfk0jrRicgKBV7U/48uXn22rxpeQ7c18Ia3GYZYNrZmFVcgmXP1o4PDMT9OboUkZpT3I1vr49YN/D6Av4YU+xr6uGr3h5d7qApStxfJLJRpxHGdE1grq78xT+DF5KQ=,iv:Kfp2AHY/TSC1JgENsRDtBp6OJ/uNbjsktmYp7u875ss=,tag:WbwzWSVNJFDhnv9f9BJc2g==,type:str]
+    version: 3.13.3
