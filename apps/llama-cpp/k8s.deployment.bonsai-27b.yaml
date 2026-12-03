@@ -157,6 +157,11 @@ spec:
               memory: 12Gi
               nvidia.com/gpu: 1
           volumeMounts:
+            # Fork binaries staged by the fetch-prism-llama init container.
+            # Same mountPath, so the absolute /prism/current symlink resolves.
+            - name: prism
+              mountPath: /prism
+              readOnly: true
             - name: models
               mountPath: /models
               readOnly: true
