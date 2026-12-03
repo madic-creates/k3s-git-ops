@@ -118,8 +118,12 @@ spec:
             - q8_0
             - --cache-type-v
             - q8_0
+            # Two slots sharing one KV pool, like qwen3.5-9b: opencode fires a
+            # title request next to every agent request, and with a single
+            # slot the title run blocks the agent request.
             - --parallel
-            - "1"
+            - "2"
+            - --kv-unified
             # Hard cap for requests that send no max_tokens; the model docs
             # suggest a high cap so thinking does not cut off the answer.
             - --n-predict
