@@ -13,12 +13,12 @@ spec:
   # apps/argo-cd-apps/65-llama-cpp.yaml) so no git sync is needed:
   #   kubectl -n llama-cpp scale deploy/llama-cpp-qwen2.5-coder --replicas=0
   #   kubectl -n llama-cpp scale deploy/llama-cpp-bonsai-27b    --replicas=1
-  # Ternary Bonsai 2.5 27B (Q2_0, ~7.7 GB) is an EXPERIMENT on the 8 GiB
-  # RTX 3060 Ti: the weights do not fit next to the KV cache, so --fit offloads
-  # some layers to system RAM and generation will be slow. The smaller PTQ1_0
-  # (~6.0 GB) and PQ2_0 files need PrismML's llama.cpp fork, which the
-  # upstream image below does not include. Text-only: the mmproj vision file
-  # is not loaded to save VRAM.
+  # Ternary Bonsai 2.5 27B (PTQ1_0, ~6.0 GB) is an EXPERIMENT on the 8 GiB
+  # RTX 3060 Ti. PTQ1_0 only runs on PrismML's llama.cpp fork, so an init
+  # container downloads the pinned fork release (CUDA 12.8 build, matching the
+  # CUDA 12.8 runtime of the base image; the driver supports up to 13.2) and
+  # the main container runs its llama-server instead of the image's own.
+  # Text-only: the mmproj vision file is not loaded to save VRAM.
   replicas: 0
   revisionHistoryLimit: 2
   strategy:
@@ -42,7 +42,7 @@ spec:
         # GGUF, or if the file got truncated. Cheaper than a CrashLoop on the
         # main container, which buries the cause in llama.cpp logs.
         # SHA256 pinned from huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF
-        # (Ternary-Bonsai-2.5-27B-Q2_0.gguf). Stage it on the node first:
+        # (Ternary-Bonsai-2.5-27B-PTQ1_0.gguf). Stage it on the node first:
         #   /vol_raidz1/downloads/llama-cpp/models/
         - name: verify-model
           image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
@@ -51,8 +51,8 @@ spec:
             - -c
             - |
               set -eu
-              MODEL=/models/Ternary-Bonsai-2.5-27B-Q2_0.gguf
-              EXPECTED_SHA256=84496171ca79d4d33fb45612a2afd8303ec494baf916281023b7dc9cb3b3b9fa
+              MODEL=/models/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf
+              EXPECTED_SHA256=929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe
               test -f "$MODEL" || { echo "model file missing: $MODEL"; exit 1; }
               # GGUF magic number is the ASCII string "GGUF" at offset 0
               head -c4 "$MODEL" | grep -q '^GGUF' || {
@@ -62,22 +62,53 @@ spec:
             - name: models
               mountPath: /models
               readOnly: true
+        # Fetch the PrismML llama.cpp fork binaries (pinned release + SHA256)
+        # into a shared emptyDir. Needs HTTPS egress to GitHub, see
+        # k8s.np.llama-cpp.yaml. Re-downloaded on every pod start.
+        - name: fetch-prism-llama
+          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              TAG=prism-b12232-f702476
+              FILE=llama-prism-b12232-f702476-bin-linux-cuda-12.8-x64.tar.gz
+              EXPECTED_SHA256=5aeef1a6c543765a488920a771c4cde0931b95f4cb52dfa9aa3c7e0e106d329f
+              wget -q -O /tmp/prism.tgz \
+                "https://github.com/PrismML-Eng/llama.cpp/releases/download/$TAG/$FILE"
+              echo "$EXPECTED_SHA256  /tmp/prism.tgz" | sha256sum -c -
+              tar -xzf /tmp/prism.tgz -C /prism
+              BIN=$(find /prism -name llama-server -type f | head -n1)
+              test -n "$BIN" || { echo "llama-server not found in archive"; exit 1; }
+              ln -sfn "$(dirname "$BIN")" /prism/current
+          volumeMounts:
+            - name: prism
+              mountPath: /prism
       containers:
         - name: llama-cpp
           image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:748b8561f64c23e7314af553d51d072831822e4856c75abac3647e5988fdb366
+          # The fork's llama-server, not the image's /app/llama-server. The
+          # image supplies libcudart/cuBLAS 12.8 and libgomp; the fork's own
+          # libs come first in the search path.
+          command:
+            - /prism/current/llama-server
+          env:
+            - name: LD_LIBRARY_PATH
+              value: /prism/current:/usr/local/nvidia/lib64:/usr/local/nvidia/lib:/usr/local/cuda/lib64
           args:
             - --model
-            - /models/Ternary-Bonsai-2.5-27B-Q2_0.gguf
+            - /models/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf
             - --host
             - 0.0.0.0
             - --port
             - "8080"
             # --n-gpu-layers is intentionally unset: --fit (default on) keeps
             # all layers on the GPU if weights + KV cache fit, and otherwise
-            # offloads layers to the CPU (with a log line). Small context on
-            # purpose: the weights alone nearly fill the 8 GiB card.
+            # offloads layers to the CPU (with a log line). Moderate context on
+            # purpose: the ~6 GB of weights leave little VRAM for the KV cache.
             - --ctx-size
-            - "8192"
+            - "16384"
             - --cache-type-k
             - q8_0
             - --cache-type-v
@@ -106,18 +137,24 @@ spec:
             - --alias
             - bonsai-27b
             - --jinja
+            # Cap thinking so it cannot eat the whole budget; return it in
+            # reasoning_content instead of inline.
+            - --reasoning-budget
+            - "4096"
+            - --reasoning-format
+            - deepseek
           ports:
             - containerPort: 8080
               name: http
           resources:
             requests:
               cpu: "2"
-              memory: 8Gi
+              memory: 4Gi
               nvidia.com/gpu: 1
             limits:
               cpu: "4"
               # Layers that do not fit in VRAM live in (mmap'd) system RAM.
-              memory: 20Gi
+              memory: 12Gi
               nvidia.com/gpu: 1
           volumeMounts:
             - name: models
@@ -140,6 +177,8 @@ spec:
             periodSeconds: 30
             failureThreshold: 6
       volumes:
+        - name: prism
+          emptyDir: {}
         - name: models
           hostPath:
             path: /vol_raidz1/downloads/llama-cpp/models
