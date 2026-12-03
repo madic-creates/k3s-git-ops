@@ -54,3 +54,16 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+          # DNS visibility is required for the toFQDNs rule below
+          rules:
+            dns:
+              - matchPattern: "*"
+    # Bonsai init container: download PrismML llama.cpp fork release
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: release-assets.githubusercontent.com
+        - matchName: objects.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
