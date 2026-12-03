@@ -93,6 +93,11 @@ spec:
           # libs come first in the search path.
           command:
             - /prism/current/llama-server
+          # ggml loads backends from the executable dir AND the cwd. The image
+          # workdir /app holds the upstream backends (built against
+          # libggml-base.so.1); loading them next to the fork's .so.0 aborts
+          # with GGML_ASSERT(prev != ggml_uncaught_exception).
+          workingDir: /prism/current
           env:
             - name: LD_LIBRARY_PATH
               value: /prism/current:/usr/local/nvidia/lib64:/usr/local/nvidia/lib:/usr/local/cuda/lib64
