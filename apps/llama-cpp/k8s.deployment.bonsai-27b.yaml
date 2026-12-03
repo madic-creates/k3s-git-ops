@@ -110,10 +110,11 @@ spec:
             - "8080"
             # --n-gpu-layers is intentionally unset: --fit (default on) keeps
             # all layers on the GPU if weights + KV cache fit, and otherwise
-            # offloads layers to the CPU (with a log line). Moderate context on
-            # purpose: the ~6 GB of weights leave little VRAM for the KV cache.
+            # offloads layers to the CPU (with a log line). 32k because opencode's
+            # system prompt + tool definitions alone are ~13k tokens; at 16k the
+            # session hit compaction after a few tool calls and failed.
             - --ctx-size
-            - "16384"
+            - "32768"
             - --cache-type-k
             - q8_0
             - --cache-type-v
