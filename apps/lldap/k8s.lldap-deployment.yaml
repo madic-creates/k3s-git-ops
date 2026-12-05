@@ -69,7 +69,7 @@ spec:
             - name: LLDAP_LDAPS_OPTIONS__KEY_FILE
               value: /certs/tls.key
           # https://github.com/lldap/lldap/pkgs/container/lldap
-          image: ghcr.io/lldap/lldap:latest-alpine@sha256:67646e6297576cee212a7ddce1b9d8674e7bd7e76d1c79e4282d7793a407d63a
+          image: ghcr.io/lldap/lldap:latest-alpine@sha256:078a1704462c531aedd94fa6f2706b11e5541e9a2e889fff9d58a9cf2bc19073
           name: lldap
           resources:
             requests:
