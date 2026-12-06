@@ -24,7 +24,7 @@ spec:
         node-role/workload: zfs
       containers:
       - name: epicgames-freegames
-        image: ghcr.io/claabs/epicgames-freegames-node@sha256:a4045902c1240fa57b32c988e4a66928fc860ec8e5c5d28ea880c9d7bf5134a4
+        image: ghcr.io/claabs/epicgames-freegames-node@sha256:ffc8ce833e13dafdbaf836bac7e2cff9d6bf5ef3ff54fa9d28a0a08ccde88bb8
         resources:
           requests:
             cpu: 50m
