@@ -26,7 +26,7 @@ spec:
         node-role/workload: zfs
       containers:
       - name: nzbget
-        image: forge.geekbundle.org/madic/docker-nzbget@sha256:72502e96d0f1ffa51a6cefb86c29f759150ff54b421aabad1e41edd2d602bce7
+        image: forge.geekbundle.org/madic/docker-nzbget@sha256:2c445955338888443362d69aa739a7b08ed412b1aa302f3c8b920dcf630749ad
         env:
           - name: PUID
             value: "0"
