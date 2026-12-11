@@ -44,7 +44,7 @@ spec:
     spec:
       containers:
         - name: dhcphelper
-          image: homeall/dhcphelper:latest@sha256:c0eab99202243295bc101bae12dd508f13b3cca247e46fccebe1f296bf76ae01
+          image: homeall/dhcphelper:latest@sha256:fe86cba830fdacfe0cd9790d6ebb3938534b5c65ab19e3610f179c8d791634e0
           env:
             - name: IP
               value: "192.168.1.232"
@@ -106,7 +106,7 @@ spec:
     spec:
       containers:
         - name: dhcphelper
-          image: homeall/dhcphelper:latest@sha256:c0eab99202243295bc101bae12dd508f13b3cca247e46fccebe1f296bf76ae01
+          image: homeall/dhcphelper:latest@sha256:fe86cba830fdacfe0cd9790d6ebb3938534b5c65ab19e3610f179c8d791634e0
           env:
             - name: IP
               value: "192.168.1.234"
