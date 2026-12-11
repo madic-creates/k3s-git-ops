@@ -93,6 +93,15 @@ spec:
     - ports:
       - port: '8080'
         protocol: TCP
+  # Allow access to the CPU embedding server (llama-cpp-embed) for the AI vector index
+  - toEndpoints:
+    - matchLabels:
+        k8s:app: llama-cpp-embed
+        k8s:io.kubernetes.pod.namespace: llama-cpp
+    toPorts:
+    - ports:
+      - port: '8080'
+        protocol: TCP
   # Allow IMAP access for email document import
   - toEntities:
     - world

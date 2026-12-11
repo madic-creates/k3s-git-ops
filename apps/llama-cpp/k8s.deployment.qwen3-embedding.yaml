@@ -1,0 +1,152 @@
+---
+# CPU-only embedding server for paperless-ngx (vector index for document chat
+# and similar-document context in AI suggestions).
+# Separate from the GPU chat models on purpose:
+# - label app: llama-cpp-embed, so the shared llama-cpp Service (selector
+#   app: llama-cpp) never routes chat traffic here;
+# - no GPU, so it stays up while the chat models are switched by hand.
+# Qwen3-Embedding-0.6B was picked over embeddinggemma-300M and bge-m3 in a
+# local test on German household documents: similar query retrieval, but
+# clearly better document-to-document similarity, which is what paperless
+# uses to pick context documents for classification.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-cpp-embed
+  namespace: llama-cpp
+  labels:
+    app: llama-cpp-embed
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llama-cpp-embed
+  template:
+    metadata:
+      labels:
+        app: llama-cpp-embed
+    spec:
+      # The GGUF lives on node04's ZFS pool like the chat models.
+      nodeSelector:
+        node-role/workload: zfs
+      initContainers:
+        # SHA256 pinned from huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF
+        # (Qwen3-Embedding-0.6B-Q8_0.gguf).
+        - name: verify-model
+          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              MODEL=/models/Qwen3-Embedding-0.6B-Q8_0.gguf
+              EXPECTED_SHA256=06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439
+              test -f "$MODEL" || { echo "model file missing: $MODEL"; exit 1; }
+              head -c4 "$MODEL" | grep -q '^GGUF' || {
+                echo "not a GGUF file (header mismatch)"; exit 1; }
+              echo "$EXPECTED_SHA256  $MODEL" | sha256sum -c -
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+      containers:
+        - name: llama-cpp
+          image: ghcr.io/ggml-org/llama.cpp:server@sha256:9abaead7ab047ce5b15d20277e42436f0b6298323c2cd1bedf8732c7dda8226c
+          args:
+            - --model
+            - /models/Qwen3-Embedding-0.6B-Q8_0.gguf
+            - --embeddings
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8080"
+            # Embedding models must see a whole input in one ubatch. paperless
+            # chunks at 1024 tokens (PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE,
+            # counted with a different tokenizer), so 4096 leaves headroom.
+            - --ctx-size
+            - "8192"
+            - --parallel
+            - "2"
+            - --batch-size
+            - "4096"
+            - --ubatch-size
+            - "4096"
+            - --threads
+            - "2"
+            - --api-key-file
+            - /etc/llama-cpp/api-key
+            - --alias
+            - qwen3-embedding-0.6b
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: api-key
+              mountPath: /etc/llama-cpp
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 4
+      volumes:
+        - name: models
+          hostPath:
+            path: /vol_raidz1/downloads/llama-cpp/models
+            type: Directory
+        # Same key as the chat models: paperless falls back to its LLM API key
+        # when no separate embedding key is set.
+        - name: api-key
+          secret:
+            secretName: llama-cpp-env
+            defaultMode: 0400
+            items:
+              - key: API_KEY
+                path: api-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llama-cpp-embed
+  namespace: llama-cpp
+spec:
+  selector:
+    app: llama-cpp-embed
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      protocol: TCP
+  type: ClusterIP

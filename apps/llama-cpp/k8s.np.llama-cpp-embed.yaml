@@ -1,0 +1,28 @@
+---
+# Embedding server: only paperless-ngx may call it, and it needs no egress
+# (the model is read from a hostPath).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: llama-cpp-embed
+  namespace: llama-cpp
+spec:
+  endpointSelector:
+    matchLabels:
+      app: llama-cpp-embed
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/name: paperless
+            k8s:io.kubernetes.pod.namespace: paper
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # kubelet health probes
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
