@@ -17,13 +17,52 @@ spec:
       labels:
         app: paperless-gpt
     spec:
+      securityContext:
+        # The image runs as paperless-gpt (10001); fsGroup makes the Longhorn
+        # volume writable for it.
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Create the subPath directories as the app user. If kubelet creates
+        # them instead they are owned by root and not writable for 10001.
+        - name: init-dirs
+          image: ghcr.io/icereed/paperless-gpt:v0.31.0
+          command: ["mkdir", "-p", "/data/config", "/data/prompts", "/data/db"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
       containers:
         - name: paperless-gpt
           image: ghcr.io/icereed/paperless-gpt:v0.31.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           resources:
             requests:
               cpu: 100m
               memory: 256Mi
+            limits:
+              # Median working set is ~75Mi, but OCR of 600 DPI scans peaked
+              # at 1.7Gi over 30 days.
+              memory: 2560Mi
           ports:
             - containerPort: 8080
           envFrom:
@@ -41,6 +80,22 @@ spec:
               port: 8080
             initialDelaySeconds: 10
             periodSeconds: 30
+          volumeMounts:
+            # The three directories upstream asks to persist; the app warns
+            # at startup about any of them that is not on a volume.
+            - name: data
+              mountPath: /app/config
+              subPath: config
+            - name: data
+              mountPath: /app/prompts
+              subPath: prompts
+            - name: data
+              mountPath: /app/db
+              subPath: db
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: paperless-gpt-data
 ---
 apiVersion: v1
 kind: Service

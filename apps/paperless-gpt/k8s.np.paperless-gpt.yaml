@@ -27,7 +27,10 @@ spec:
       - port: "8080"
         protocol: TCP
   egress:
-  # Allow DNS resolution via CoreDNS
+  # DNS via CoreDNS, through Cilium's DNS proxy so the toFQDNs rule below
+  # can learn the resolved addresses. matchPattern "*" because musl treats
+  # the proxy's REFUSED for search-domain candidates as fatal (see
+  # apps/solar/k8s.np.openmeteo-exporter.yaml).
   - toEndpoints:
     - matchLabels:
         k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: kube-system
@@ -39,6 +42,9 @@ spec:
         protocol: UDP
       - port: "53"
         protocol: TCP
+      rules:
+        dns:
+        - matchPattern: "*"
   # Allow access to Paperless-NGX API
   - toEndpoints:
     - matchLabels:
@@ -48,9 +54,10 @@ spec:
     - ports:
       - port: "8000"
         protocol: TCP
-  # Allow outbound HTTPS for LLM API access (OpenAI, Anthropic, etc.)
-  - toEntities:
-    - world
+  # LLM and vision OCR API (OPENAI_BASE_URL points at OpenRouter). Add the
+  # host here when switching LLM provider.
+  - toFQDNs:
+    - matchName: openrouter.ai
     toPorts:
     - ports:
       - port: "443"
