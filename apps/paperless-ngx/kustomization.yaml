@@ -41,6 +41,10 @@ patches:
           type: Recreate
         template:
           spec:
+            volumes:
+              - name: llm-index
+                persistentVolumeClaim:
+                  claimName: paperless-llm-index
             containers:
               - name: paperless
                 volumeMounts:
@@ -48,14 +52,6 @@ patches:
                   # live on the SMB data share.
                   - name: llm-index
                     mountPath: /usr/src/paperless/data/llm_index
-            volumes:
-              - name: llm-index
-                persistentVolumeClaim:
-                  claimName: paperless-llm-index
-        template:
-          spec:
-            containers:
-              - name: paperless
                 envFrom:
                   - secretRef:
                       name: paperless-env-secrets
