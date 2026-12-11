@@ -2,6 +2,7 @@
 resources:
   - namespace.yaml
   - k8s.smb.yaml
+  - k8s.pvc.llm-index.yaml
   - k8s.np.paperless-ngx.yaml
   - k8s.backup-cronjob.yaml
 
@@ -38,6 +39,19 @@ patches:
         revisionHistoryLimit: 2
         strategy:
           type: Recreate
+        template:
+          spec:
+            containers:
+              - name: paperless
+                volumeMounts:
+                  # See k8s.pvc.llm-index.yaml: the AI vector index must not
+                  # live on the SMB data share.
+                  - name: llm-index
+                    mountPath: /usr/src/paperless/data/llm_index
+            volumes:
+              - name: llm-index
+                persistentVolumeClaim:
+                  claimName: paperless-llm-index
         template:
           spec:
             containers:

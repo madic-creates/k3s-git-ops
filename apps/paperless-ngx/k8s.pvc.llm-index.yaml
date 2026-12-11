@@ -1,0 +1,20 @@
+---
+# Local block storage for paperless-ngx' AI vector index (data/llm_index),
+# mounted over the SMB data share. The index is a SQLite database in WAL mode
+# guarded by filelock, which creates owner-only (0700) lock directories next
+# to it. On the SMB mount (dir_mode=0770, nobrl) neither works: filelock
+# refuses with "stays open to other accounts through an inherited ACL" and
+# SQLite WAL is unsafe without byte-range locks.
+# Not backed up on purpose: paperless rebuilds the index from the documents.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-llm-index
+  namespace: paper
+spec:
+  storageClassName: longhorn
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
