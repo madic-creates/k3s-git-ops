@@ -14,8 +14,6 @@ env:
       value: mariadb.databases.svc.cluster.local
     - name: PAPERLESS_DBPORT
       value: 3306
-    - name: PAPERLESS_DBSSLMODE
-      value: PREFERRED
     - name: PAPERLESS_FILENAME_FORMAT_REMOVE_NONE
       value: true
     # Trusts Remote-User from any peer. The frontend check only skips paths
@@ -29,8 +27,10 @@ env:
     #  value: true
     - name: PAPERLESS_OCR_LANGUAGE
       value: deu
+    # "skip" was removed in v3 and already mapped to "auto". Note that the
+    # OCR mode set in the UI (Application Configuration) overrides this.
     - name: PAPERLESS_OCR_MODE
-      value: skip
+      value: auto
     # Since 3.5.0 a set PAPERLESS_URL restricts ALLOWED_HOSTS to its hostname plus localhost.
     # Keep the in-cluster service name reachable (Homepage widget).
     - name: PAPERLESS_ALLOWED_HOSTS
