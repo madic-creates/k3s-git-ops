@@ -1,5 +1,5 @@
----
 resources:
+  - k8s.pvc.yaml
   - k8s.deployment.yaml
   - k8s.np.paperless-gpt.yaml
 

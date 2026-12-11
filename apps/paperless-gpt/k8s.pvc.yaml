@@ -1,0 +1,18 @@
+---
+# Persistent state of paperless-gpt: settings made in the web UI (/app/config),
+# custom prompts (/app/prompts) and the SQLite modification history / OCR run
+# log (/app/db). Without it all three are lost on every pod restart.
+# Longhorn (block storage) rather than SMB, because SQLite needs working file
+# locking.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-gpt-data
+  namespace: paper
+spec:
+  storageClassName: longhorn
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
