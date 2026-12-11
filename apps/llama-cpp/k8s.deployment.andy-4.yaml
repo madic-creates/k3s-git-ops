@@ -58,7 +58,7 @@ spec:
               readOnly: true
       containers:
         - name: llama-cpp
-          image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:9dcc280118c4cf888cf9cdcf9c6ddfbcab19ef53593d5da451ee5f83c3b2437a
+          image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:70e728349485052fab2736f1b0c168834557e599a118f7b549d4ad5427d8c3a1
           args:
             - --model
             - /models/Andy-4.Q4_K_M.gguf
