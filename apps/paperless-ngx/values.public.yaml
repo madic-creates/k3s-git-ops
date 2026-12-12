@@ -58,10 +58,17 @@ env:
       value: true
     - name: PAPERLESS_OCR_DESKEW
       value: true
+    # Two celery workers so a long task (e.g. a full LLM index update) does not
+    # block mail fetch and consumption. 2 x 4 threads uses all 8 cores of node01.
+    - name: PAPERLESS_TASK_WORKERS
+      value: 2
+    - name: PAPERLESS_THREADS_PER_WORKER
+      value: 4
 resources:
     requests:
         cpu: 100m
-        memory: 1792Mi
+        # Raised from 1792Mi for the second celery worker (~350Mi idle, more during OCR)
+        memory: 2560Mi
 persistentVolumeClaim:
     create: false
     storageClassName: longhorn
