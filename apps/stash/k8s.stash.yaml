@@ -40,15 +40,31 @@ spec:
         app.kubernetes.io/name: stash
     spec:
       serviceAccountName: stash
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: stash
           # https://github.com/stashapp/stash
           # https://hub.docker.com/r/stashapp/stash
           # Login is done by Authelia forward-auth; Stash's own auth stays off.
+          # The image runs as root by default and keeps its config in
+          # /root/.stash; STASH_CONFIG_FILE and HOME move it to /config so it
+          # runs unprivileged. HOME is also where pip puts the packages of
+          # Python scrapers (~/.local), so they persist on the PVC.
           image: stashapp/stash:v0.32.1@sha256:5854e218b207d39bfd335d55808ef72d1a66aff9df8ea4c55d366aa5a4fb9be8
           imagePullPolicy: IfNotPresent
           # Paths as in upstream docker/production/docker-compose.yml
           env:
+            - name: STASH_CONFIG_FILE
+              value: /config/config.yml
+            - name: HOME
+              value: /config
             - name: STASH_STASH
               value: /data/
             - name: STASH_GENERATED
@@ -80,6 +96,11 @@ spec:
               port: http
             periodSeconds: 10
             timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           resources:
             requests:
               cpu: 250m
@@ -93,7 +114,7 @@ spec:
               mountPath: /data
               readOnly: true
             - name: state
-              mountPath: /root/.stash
+              mountPath: /config
               subPath: config
             - name: state
               mountPath: /metadata
@@ -106,6 +127,8 @@ spec:
               subPath: generated
             - name: cache
               mountPath: /cache
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: videos
           persistentVolumeClaim:
@@ -117,6 +140,9 @@ spec:
         - name: cache
           emptyDir:
             sizeLimit: 10Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
 ---
 apiVersion: v1
 kind: Service
