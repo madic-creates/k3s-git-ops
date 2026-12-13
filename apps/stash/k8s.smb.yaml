@@ -4,7 +4,7 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: smb-pv-stash-videos
+  name: smb-pv-stash-library
 spec:
   storageClassName: "smb"
   capacity:
@@ -26,7 +26,7 @@ spec:
   csi:
     driver: smb.csi.k8s.io
     readOnly: true
-    volumeHandle: smb-stash-videos-1
+    volumeHandle: smb-stash-library-1
     volumeAttributes:
       source: //192.168.1.45/Video
       subDir: DefinitelyOk
@@ -37,7 +37,7 @@ spec:
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:
-  name: smb-pvc-stash-videos
+  name: smb-pvc-stash-library
   namespace: stash
 spec:
   accessModes:
@@ -45,5 +45,5 @@ spec:
   resources:
     requests:
       storage: 50Gi
-  volumeName: smb-pv-stash-videos
+  volumeName: smb-pv-stash-library
   storageClassName: "smb"

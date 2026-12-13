@@ -136,7 +136,7 @@ spec:
       volumes:
         - name: videos
           persistentVolumeClaim:
-            claimName: smb-pvc-stash-videos
+            claimName: smb-pvc-stash-library
             readOnly: true
         - name: state
           persistentVolumeClaim:
