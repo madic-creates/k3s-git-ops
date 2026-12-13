@@ -59,7 +59,8 @@ spec:
           # Python scrapers (~/.local), so they persist on the PVC.
           image: stashapp/stash:v0.32.1@sha256:5854e218b207d39bfd335d55808ef72d1a66aff9df8ea4c55d366aa5a4fb9be8
           imagePullPolicy: IfNotPresent
-          # Paths as in upstream docker/production/docker-compose.yml
+          # Database, blobs, generated files and cache default to the
+          # directory of the config file, so everything lives on one PVC.
           env:
             - name: STASH_CONFIG_FILE
               value: /config/config.yml
@@ -71,12 +72,6 @@ spec:
               value: stash
             - name: STASH_STASH
               value: /data/
-            - name: STASH_GENERATED
-              value: /generated/
-            - name: STASH_METADATA
-              value: /metadata/
-            - name: STASH_CACHE
-              value: /cache/
             - name: STASH_PORT
               value: "9999"
             - name: TZ
@@ -120,17 +115,6 @@ spec:
             - name: state
               mountPath: /config
               subPath: config
-            - name: state
-              mountPath: /metadata
-              subPath: metadata
-            - name: state
-              mountPath: /blobs
-              subPath: blobs
-            - name: state
-              mountPath: /generated
-              subPath: generated
-            - name: cache
-              mountPath: /cache
             - name: tmp
               mountPath: /tmp
       volumes:
@@ -141,9 +125,6 @@ spec:
         - name: state
           persistentVolumeClaim:
             claimName: stash-data
-        - name: cache
-          emptyDir:
-            sizeLimit: 10Gi
         - name: tmp
           emptyDir:
             sizeLimit: 2Gi
