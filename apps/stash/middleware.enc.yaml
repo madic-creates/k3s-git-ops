@@ -1,0 +1,36 @@
+# Logs the browser route into Stash after Authelia, so Stash does not show its
+# own login. Must match the API key in Stash (Settings > Security); a stale key
+# yields a 401 in the browser. Never use it on a route without Authelia.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+    name: stash-apikey
+    namespace: stash
+spec:
+    headers:
+        customRequestHeaders:
+            ApiKey: ENC[AES256_GCM,data:JsqnBKpCERFZC0k1ZOLJigw4AFMfH1/PrkvCUtoCcFGjik8zzL3TAPofYCqjCWVb8HOSCUMzoKcqZjAasQ92otqPIjJ1OCmNwU0WogNyNbJMfvpqyaWayRac1TrWihc+ughj/0BbVHHPX0N1hzWZFsb8cRSjlJG6yHmbvN4gNCsK8eqSCUEq7k34cNjJTSX848co,iv:qDkRbxcfob9lLh9coYPF1Emo0+16vFUXUL2zAEI4lbY=,tag:gqh3EJw/XhoanOoYevyotg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBuaCtoL1ptUE1YMjNhem56
+            WFhGaldFeFJ6Y2VGa1VpV0JzTGZHTkY5eEc0ClBpS0xMVWZFOTVBRGY2aTBjRXQr
+            eUJmRUNINi9FU3FDWlNSc1ZlTGdIcVEKLS0tIDZvWUFSRFFzZ0tJSHZ1WXZhTTdZ
+            RGpyNlRIRjVPL29nUEhDQTFOanFtdG8K2L2X7cD2FGGbjN4VAkAdpvMRFEt+3tJU
+            reL4ZOTZpgbL/52X8gcA0xpjcmbVdLtJyHDe/R8JFQrQOoQy5qntjw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBZb1Z5Yk1MOXdMV0Y4QVJP
+            RUpSdHg3UHhWKzNvbndBNlNsOURWY3BZNFRrCmh0QW42SFJldko5di9JbitJbXJ5
+            aXNMMW9CSng1c2QwL2F2dkNpQ25GMkUKLS0tIEgwNmg1MEl0MGVhZEFLZEVweDhk
+            NE5tQ1dIVG9nWHJ6c2ZtUmhkU0l6amsKZZ3ZExiYfroOjkMi8tXlO37fIflVHk8H
+            olu3p4bZrbvA1MDI+EPDIGeQ6xl2csKdoEbsdYHz/s38RnA0Nw5SAw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
+    encrypted_regex: ^(ApiKey)$
+    lastmodified: "2026-12-13T22:26:17Z"
+    mac: ENC[AES256_GCM,data:jWeylyCWEDvRfCwX3mqGBH6yZhysLiX8D8V892E8QJ1sG3oIs6kUD5veQf6ip6NC/eZKlirYNe0GNSaRsuzdm+6tWSXHuyCqrzmlojUJUFpzEILRiFFqYFnDyeG2Z01EqadKa9CsmJ29KGkO6Sut4NGPUIXy1XHgAtSvhio/nf8=,iv:pXzjzeZ8qXlin//IiGdA53pYx96GteqDdQcFK3yNjiY=,tag:0GL7ilZDsmN+SzvN76vIgQ==,type:str]
+    version: 3.13.3

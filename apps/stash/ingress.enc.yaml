@@ -6,7 +6,7 @@ metadata:
     annotations:
         traefik.ingress.kubernetes.io/router.entrypoints: web239,websecure239
         traefik.ingress.kubernetes.io/router.tls: "true"
-        traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect@kubernetescrd, authelia-forwardauth-authelia@kubernetescrd
+        traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect@kubernetescrd, authelia-forwardauth-authelia@kubernetescrd, stash-stash-apikey@kubernetescrd
 spec:
     ingressClassName: traefik
     tls:
@@ -45,6 +45,59 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
     encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
-    lastmodified: "2026-12-13T18:48:57Z"
-    mac: ENC[AES256_GCM,data:eyZGiA3ogNK8FbPcjMV3q25M0Dg/IsyUGaXaMvAyaxxs75WZk4xrUx6pT9tl6HNDnKoU9uKDDDN9NwFGb6Q06WS/0z3loWEH63pqRXGp5EgOkKuKQCwUIc5qcji+4YJR961WSnqBVE9a8j2zD27M6R3YwIfC7MStFnROwZVO0RE=,iv:4VLqz4e2gg2HT4amBgLayKqj1V7kpk3mkz3JuJ0WeKY=,tag:enazZ3Evn5vLpmYrIYFyVw==,type:str]
+    lastmodified: "2026-12-13T22:26:17Z"
+    mac: ENC[AES256_GCM,data:r+tjryKdW9rB2ysECJ6oiyW54KnAJISFHe+/o+8FR5fAYK9TP1YpNQhEuDtYRRaAEtZ7q5C5gQBc4e5ibgIU/yKuGlzyU2Kd94Xpm9zw/o8NbTJq+phisnU75Og8JtKa50lodjD7UODiZ/jMmz76+Q3DbwCrqIcpIuFq5R+k2HU=,iv:6sqkBtJiW/GxLQy90Mp2V3pqAM3OCIdtPmRMjiifFpk=,tag:lIJiTGOg/Q1fkxzfizjiRQ==,type:str]
+    version: 3.13.3
+---
+# Native clients cannot pass Authelia. This host skips it and relies on Stash's
+# own login / API key, so Stash credentials must stay enabled.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: stash-api
+    namespace: stash
+    annotations:
+        traefik.ingress.kubernetes.io/router.entrypoints: web239,websecure239
+        traefik.ingress.kubernetes.io/router.tls: "true"
+        traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect@kubernetescrd
+spec:
+    ingressClassName: traefik
+    tls:
+        - hosts:
+            - ENC[AES256_GCM,data:YFWG/ewvMN9zuFehb7aQlfTSnHhptRUShBR4b5i0/Q==,iv:NuLDSmHfBr9iY00S8XKEcDgSMa5iDx4KF+YV3TA6334=,tag:oKupNt4QGjBigawuOpzgtA==,type:str]
+          secretName: wildcard-cloudflare-production-02
+    rules:
+        - host: ENC[AES256_GCM,data:oIGxwTbrs7JXcIxnq6YnpLfg0Tja6FFJJ6b1xkOAQQ==,iv:yiCoP0tS8BUlrw9EX+zNT8vpQHWgQz1zE/xtPGfXx5Q=,tag:ysj1VsDND1ysT7Uqbe10mw==,type:str]
+          http:
+            paths:
+                - path: /
+                  pathType: Prefix
+                  backend:
+                    service:
+                        name: stash
+                        port:
+                            number: 80
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBsZjFnam9sSmJpWkNvcjN2
+            WmxSMFNFdHc3b3ZZcUtibFRQdFdxTDk5TXpVCnRsQ0daZHR5VUQ1cy9KWUE2ampQ
+            a1Zmd0dmMFZXa1F0S0p3QmRhSHJhcFEKLS0tIG9TazVUYzBEQnNtc0J2UFpFTWtu
+            VjlpTHN2Y2hONm95cjYzSmc3S2FWd3MKq9gaX5Br486zogwzCAeNJcAHQA6yyr9O
+            dR0TZqlzdGsAiOnPBYJgd00qqlBDRVIpFTO+NhPy8SUU8BABYdscpA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnbjFwZTdVMVVXcFVBTEpu
+            WWNhNTBpTm1nUW9oUWZKazhtV2dwdUNuNURrCmdxQzBtYzR6aHVSa2tLMTd0c2k4
+            YWZhRnlXMEVFZ3FscjI1eWdieEliUG8KLS0tIHVKN3FJcVlTTHJxUWNKYkpEdDQr
+            TzAxTUhTWXZQWFE2MTY3MERPNWtLbUEKo3/+mK6hZc+iF+pQmDJBzsi6PA/3Cuag
+            6Ljb/etwXm+CtXZnm93SSeJN8qiBvPHwNUacJQPY1tgZVAjzQeCSnA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
+    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
+    lastmodified: "2026-12-13T22:26:17Z"
+    mac: ENC[AES256_GCM,data:r+tjryKdW9rB2ysECJ6oiyW54KnAJISFHe+/o+8FR5fAYK9TP1YpNQhEuDtYRRaAEtZ7q5C5gQBc4e5ibgIU/yKuGlzyU2Kd94Xpm9zw/o8NbTJq+phisnU75Og8JtKa50lodjD7UODiZ/jMmz76+Q3DbwCrqIcpIuFq5R+k2HU=,iv:6sqkBtJiW/GxLQy90Mp2V3pqAM3OCIdtPmRMjiifFpk=,tag:lIJiTGOg/Q1fkxzfizjiRQ==,type:str]
     version: 3.13.3
