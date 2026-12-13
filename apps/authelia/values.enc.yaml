@@ -158,6 +158,7 @@ configMap:
               policy: two_factor
             - domain:
                 - ENC[AES256_GCM,data:YLkuBitf4SreXq+eEqXy9QP5Fk21TA6zkV01,iv:esDBBybnFiwrzJMsUbtf6io9e7BztyeRXJTr1M3vHXk=,tag:Q/5tRx5fzUypMz3zuHKuTQ==,type:str]
+                - ENC[AES256_GCM,data:Q/JiFK675ezZSOpLAbe3K+lZrkbQguU71cLJ6HNz,iv:HPNRzQzSQasos10UKabO/YCmRGOhmK7o93LRiMVdwks=,tag:xzOtiemK7niP49EUkVGXcg==,type:str]
               subject:
                 - group:stash
               policy: two_factor
@@ -373,6 +374,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
     encrypted_regex: ^(value|domain|subdomain|default_redirection_url|base_dn|user|secret|sender|redirect_uris|client_secret|authelia_url)$
-    lastmodified: "2026-12-13T18:50:37Z"
-    mac: ENC[AES256_GCM,data:kYcxYp6iPQLN5BUwGJWhsMX0VxMEwp+mi8djgvm6/Sia3wITZgNiv2qh86fsecvoM2+ZU3ZuGK3DilVOHtD9kZ5v80E5huCnDk3I9vph1+NdG/vf3CvhapICk2ER9+TbDMc45dkLHB+VOmIAuk3x9EoQpOGwEC4kQVH6ak5Rrws=,iv:xXf/WTwQyWUPbN+kI7u1rfis3xoFU8RZb2addC9dikk=,tag:DEePjuxUxUufaUjSNc0pHg==,type:str]
+    lastmodified: "2026-12-13T22:41:49Z"
+    mac: ENC[AES256_GCM,data:qSDUYTgenEiBx8xZPOed383jWmK6kMiYwmHZYIv8PksRptn/EXqhWAIlF+EG5Gce+HFIxyI77lylE4tOZq2dbjCPNfLn+G+vTRJWGg+e2B6YvIJae7GOkN8RbR1ELzu25AOFwyUO3CmYnDcwA4/O+P5BPlCGEC5BCm4zWFmUVrw=,iv:ZjhmieakulMjKJFuD397OyZ61NzN+zhshHv5RKamLo0=,tag:ERnDnZ+YK3CeXHJBGXXFjw==,type:str]
     version: 3.13.3
