@@ -87,7 +87,7 @@ spec:
               mountPath: /prism
       containers:
         - name: llama-cpp
-          image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:1bee19406ea656879348cc0ac02cc5292d76a25e9d73afcc8c26e15871cca979
+          image: ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:e36af9f4b2da432c19593c89b6f2dae927e031752a4adb4febc401a0631e0390
           # The fork's llama-server, not the image's /app/llama-server. The
           # image supplies libcudart/cuBLAS 12.8 and libgomp; the fork's own
           # libs come first in the search path.
