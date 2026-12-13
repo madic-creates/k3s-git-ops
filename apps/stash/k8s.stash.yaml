@@ -109,19 +109,22 @@ spec:
               cpu: "4"
               memory: 4Gi
           volumeMounts:
-            - name: videos
+            - name: videos-ok
               mountPath: /data
-              readOnly: true
+            - name: videos-notok
+              mountPath: /data-notok
             - name: state
               mountPath: /config
               subPath: config
             - name: tmp
               mountPath: /tmp
       volumes:
-        - name: videos
+        - name: videos-ok
           persistentVolumeClaim:
-            claimName: smb-pvc-stash-library
-            readOnly: true
+            claimName: smb-pvc-stash-ok
+        - name: videos-notok
+          persistentVolumeClaim:
+            claimName: smb-pvc-stash-notok
         - name: state
           persistentVolumeClaim:
             claimName: stash-data

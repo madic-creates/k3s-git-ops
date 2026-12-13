@@ -1,20 +1,22 @@
+# Writable mounts of two folders of the NAS Video share, so Stash can delete,
+# rename and move files. Stash cannot see the rest of the share.
+# PV csi attributes are immutable and a node may reuse a staged mount: to change
+# mount options or subDir, give PV, PVC and volumeHandle new names.
 ---
-# Read-only mount of only the Video/DefinitelyOk folder of the NAS Video share.
-# Stash cannot see the rest of the share, nor change or delete any file.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: smb-pv-stash-library
+  name: smb-pv-stash-ok
 spec:
   storageClassName: "smb"
   capacity:
     storage: 50Gi
   accessModes:
-    - ReadOnlyMany
+    - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   mountOptions:
-    - dir_mode=0550
-    - file_mode=0440
+    - dir_mode=0770
+    - file_mode=0660
     # Stash runs as UID 1000, GID 1002
     - uid=1000
     - gid=1002
@@ -22,11 +24,10 @@ spec:
     - nobrl
     - mfsymlinks
     - cache=none
-    - ro
   csi:
     driver: smb.csi.k8s.io
-    readOnly: true
-    volumeHandle: smb-stash-library-1
+    readOnly: false
+    volumeHandle: smb-stash-ok-1
     volumeAttributes:
       source: //192.168.1.45/Video
       subDir: DefinitelyOk
@@ -37,13 +38,59 @@ spec:
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:
-  name: smb-pvc-stash-library
+  name: smb-pvc-stash-ok
   namespace: stash
 spec:
   accessModes:
-    - ReadOnlyMany
+    - ReadWriteMany
   resources:
     requests:
       storage: 50Gi
-  volumeName: smb-pv-stash-library
+  volumeName: smb-pv-stash-ok
+  storageClassName: "smb"
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: smb-pv-stash-notok
+spec:
+  storageClassName: "smb"
+  capacity:
+    storage: 50Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  mountOptions:
+    - dir_mode=0770
+    - file_mode=0660
+    # Stash runs as UID 1000, GID 1002
+    - uid=1000
+    - gid=1002
+    - vers=3.1.1
+    - nobrl
+    - mfsymlinks
+    - cache=none
+  csi:
+    driver: smb.csi.k8s.io
+    readOnly: false
+    volumeHandle: smb-stash-notok-1
+    volumeAttributes:
+      source: //192.168.1.45/Video
+      subDir: Unsorted/DefinetlyNotOk
+    nodeStageSecretRef:
+      name: smb-creds
+      namespace: csi-smb-provisioner
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: smb-pvc-stash-notok
+  namespace: stash
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 50Gi
+  volumeName: smb-pv-stash-notok
   storageClassName: "smb"
