@@ -41,6 +41,7 @@ resources:
   - 33-navidrome.yaml
   - 34-trailarr.yaml
   #- 35-minecraft.yaml
+  - 35-stash.yaml
   - 40-paperless-gpt.yaml
   - 40-paperless-ngx.yaml
   #- 50-codeserver-resources.yaml

@@ -1,0 +1,50 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: stash
+    namespace: stash
+    annotations:
+        traefik.ingress.kubernetes.io/router.entrypoints: web239,websecure239
+        traefik.ingress.kubernetes.io/router.tls: "true"
+        traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect@kubernetescrd, authelia-forwardauth-authelia@kubernetescrd
+spec:
+    ingressClassName: traefik
+    tls:
+        - hosts:
+            - ENC[AES256_GCM,data:C1PNqtrydKqUZHHgl9Si3UOydRdp7O8OK5Ue,iv:4MVw0sqF6f7BklLPRAKeE80WJnvSgIM/Fb4ZWdRMp9o=,tag:qHvuMFVeTXsgV3702jeRYQ==,type:str]
+          secretName: wildcard-cloudflare-production-02
+    rules:
+        - host: ENC[AES256_GCM,data:1tTPzhKvf+KlKrKeZiWEBfaeZAUiztkfOCXc,iv:wq2iQcPotWez03M6H5mOyQZzOnYVum1y4F14rY56k5U=,tag:Xhj96zm5muEYlIoLU/0Y3A==,type:str]
+          http:
+            paths:
+                - path: /
+                  pathType: Prefix
+                  backend:
+                    service:
+                        name: stash
+                        port:
+                            number: 80
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBsZjFnam9sSmJpWkNvcjN2
+            WmxSMFNFdHc3b3ZZcUtibFRQdFdxTDk5TXpVCnRsQ0daZHR5VUQ1cy9KWUE2ampQ
+            a1Zmd0dmMFZXa1F0S0p3QmRhSHJhcFEKLS0tIG9TazVUYzBEQnNtc0J2UFpFTWtu
+            VjlpTHN2Y2hONm95cjYzSmc3S2FWd3MKq9gaX5Br486zogwzCAeNJcAHQA6yyr9O
+            dR0TZqlzdGsAiOnPBYJgd00qqlBDRVIpFTO+NhPy8SUU8BABYdscpA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBnbjFwZTdVMVVXcFVBTEpu
+            WWNhNTBpTm1nUW9oUWZKazhtV2dwdUNuNURrCmdxQzBtYzR6aHVSa2tLMTd0c2k4
+            YWZhRnlXMEVFZ3FscjI1eWdieEliUG8KLS0tIHVKN3FJcVlTTHJxUWNKYkpEdDQr
+            TzAxTUhTWXZQWFE2MTY3MERPNWtLbUEKo3/+mK6hZc+iF+pQmDJBzsi6PA/3Cuag
+            6Ljb/etwXm+CtXZnm93SSeJN8qiBvPHwNUacJQPY1tgZVAjzQeCSnA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
+    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
+    lastmodified: "2026-12-13T18:48:57Z"
+    mac: ENC[AES256_GCM,data:eyZGiA3ogNK8FbPcjMV3q25M0Dg/IsyUGaXaMvAyaxxs75WZk4xrUx6pT9tl6HNDnKoU9uKDDDN9NwFGb6Q06WS/0z3loWEH63pqRXGp5EgOkKuKQCwUIc5qcji+4YJR961WSnqBVE9a8j2zD27M6R3YwIfC7MStFnROwZVO0RE=,iv:4VLqz4e2gg2HT4amBgLayKqj1V7kpk3mkz3JuJ0WeKY=,tag:enazZ3Evn5vLpmYrIYFyVw==,type:str]
+    version: 3.13.3

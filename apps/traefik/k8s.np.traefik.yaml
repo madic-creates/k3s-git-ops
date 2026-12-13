@@ -184,6 +184,10 @@ spec:
         k8s:io.kubernetes.pod.namespace: snapotter
   - toEndpoints:
     - matchLabels:
+        k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: stash
+        k8s:io.kubernetes.pod.namespace: stash
+  - toEndpoints:
+    - matchLabels:
         k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: codeserver
         k8s:io.kubernetes.pod.namespace: codeserver
   - toEndpoints:

@@ -1,0 +1,135 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: stash
+  namespace: stash
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: stash-data
+  namespace: stash
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      # config, SQLite DB, blobs (covers/images) and generated
+      # thumbnails/previews/sprites
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stash
+  namespace: stash
+spec:
+  revisionHistoryLimit: 3
+  replicas: 1
+  strategy:
+    # RWO volume with a SQLite DB
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: stash
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: stash
+    spec:
+      serviceAccountName: stash
+      containers:
+        - name: stash
+          # https://github.com/stashapp/stash
+          # https://hub.docker.com/r/stashapp/stash
+          # Login is done by Authelia forward-auth; Stash's own auth stays off.
+          image: stashapp/stash:v0.32.1@sha256:5854e218b207d39bfd335d55808ef72d1a66aff9df8ea4c55d366aa5a4fb9be8
+          imagePullPolicy: IfNotPresent
+          # Paths as in upstream docker/production/docker-compose.yml
+          env:
+            - name: STASH_STASH
+              value: /data/
+            - name: STASH_GENERATED
+              value: /generated/
+            - name: STASH_METADATA
+              value: /metadata/
+            - name: STASH_CACHE
+              value: /cache/
+            - name: STASH_PORT
+              value: "9999"
+            - name: TZ
+              value: Europe/Berlin
+          ports:
+            - containerPort: 9999
+              name: http
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              # Preview generation and live transcoding run ffmpeg on the CPU
+              cpu: "4"
+              memory: 4Gi
+          volumeMounts:
+            - name: videos
+              mountPath: /data
+              readOnly: true
+            - name: state
+              mountPath: /root/.stash
+              subPath: config
+            - name: state
+              mountPath: /metadata
+              subPath: metadata
+            - name: state
+              mountPath: /blobs
+              subPath: blobs
+            - name: state
+              mountPath: /generated
+              subPath: generated
+            - name: cache
+              mountPath: /cache
+      volumes:
+        - name: videos
+          persistentVolumeClaim:
+            claimName: smb-pvc-stash-video
+            readOnly: true
+        - name: state
+          persistentVolumeClaim:
+            claimName: stash-data
+        - name: cache
+          emptyDir:
+            sizeLimit: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stash
+  namespace: stash
+  labels:
+    app.kubernetes.io/name: stash
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: stash
+  ports:
+    - port: 80
+      name: http
+      targetPort: 9999

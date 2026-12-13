@@ -1,0 +1,52 @@
+---
+# Stash application network policy
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: stash
+  namespace: stash
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: stash
+  ingress:
+    # Allow ingress from Traefik
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app.kubernetes.io/instance: traefik-kube-system
+            k8s:io.kubernetes.pod.namespace: kube-system
+      toPorts:
+        - ports:
+            - port: "9999"
+              protocol: TCP
+  egress:
+    # DNS via CoreDNS
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.cilium.k8s.namespace.labels.kubernetes.io/metadata.name: kube-system
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # Metadata scraping: stash-box instances (StashDB, ThePornDB), the
+    # CommunityScrapers package index on GitHub, pip for Python scrapers and
+    # whatever sites the installed scrapers fetch. That set is open-ended, so
+    # no toFQDNs list; the internet is allowed, private ranges are not.
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+            - port: "443"
+              protocol: TCP

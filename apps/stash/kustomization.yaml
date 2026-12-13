@@ -1,0 +1,13 @@
+---
+resources:
+  - namespace.yaml
+  - k8s.np.stash-default-deny.yaml
+  - k8s.np.stash.yaml
+  - k8s.smb.yaml
+  - k8s.stash.yaml
+
+commonAnnotations:
+  argocd.argoproj.io/sync-wave: "35"
+
+generators:
+  - kustomize-secret-generator.yaml
