@@ -302,7 +302,6 @@ configMap:
                   userinfo_signed_response_alg: none
                   revocation_endpoint_auth_method: none
                   introspection_endpoint_auth_method: none
-                  pushed_authorization_endpoint_auth_method: none
                 - client_id: semaphore
                   client_name: Semaphore
                   client_secret: ENC[AES256_GCM,data:8dJK7/6QbyEL8aPEyv5MsGqEBxQ9e5IuaaEGeQg3FlQI8ZudcJk6EHQyQEfkQvmK1R498+lq009sz20je+oGfCmv/O1NH1h0pCPgiN1Dbm0nstyFjVjKKydz+ABmf6E1dyXJbVi7uDYGxd9ROZElSy2KdUoVFdBZ6oa2dOZtOpX74+o=,iv:ed/rC1I5coCaywn/qE5n69q1m6WoDkfvwf1W834l02k=,tag:bBVSIEEtA6DmLvYCmCwegQ==,type:str]
@@ -374,6 +373,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
     encrypted_regex: ^(value|domain|subdomain|default_redirection_url|base_dn|user|secret|sender|redirect_uris|client_secret|authelia_url)$
-    lastmodified: "2026-12-13T18:49:10Z"
-    mac: ENC[AES256_GCM,data:E7xtliUbq6YJDmjssZXPfWV+xJlTOlj+YIsSlQ/WmwHBiXJiJ8KoV82oERvanC8hQuyVa6QrxPuFGEpVYBYaXvmzVVsZ652E+ljOj8TJE7sMtHE0vO+/AmoIBx1OQW4iaomg6YAfltfgNAaSJCBb1oYAQ5UbBMcP8nTyYIIAIaI=,iv:8M9CtFAcnRjC8MHlmuLvm44XKXc/fxqYjjn0Hky7gHU=,tag:BpIvhJhCDBZ8YydaJl7Akw==,type:str]
+    lastmodified: "2026-12-13T18:50:37Z"
+    mac: ENC[AES256_GCM,data:kYcxYp6iPQLN5BUwGJWhsMX0VxMEwp+mi8djgvm6/Sia3wITZgNiv2qh86fsecvoM2+ZU3ZuGK3DilVOHtD9kZ5v80E5huCnDk3I9vph1+NdG/vf3CvhapICk2ER9+TbDMc45dkLHB+VOmIAuk3x9EoQpOGwEC4kQVH6ak5Rrws=,iv:xXf/WTwQyWUPbN+kI7u1rfis3xoFU8RZb2addC9dikk=,tag:DEePjuxUxUufaUjSNc0pHg==,type:str]
     version: 3.13.3
