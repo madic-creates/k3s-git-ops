@@ -1,10 +1,10 @@
 ---
-# Read-only mount of only the Video/defintely_ok folder of the NAS Video share.
+# Read-only mount of only the Video/DefinitelyOk folder of the NAS Video share.
 # Stash cannot see the rest of the share, nor change or delete any file.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: smb-pv-stash-video
+  name: smb-pv-stash-videos
 spec:
   storageClassName: "smb"
   capacity:
@@ -23,10 +23,10 @@ spec:
   csi:
     driver: smb.csi.k8s.io
     readOnly: true
-    volumeHandle: smb-stash-video-1
+    volumeHandle: smb-stash-videos-1
     volumeAttributes:
       source: //192.168.1.45/Video
-      subDir: defintely_ok
+      subDir: DefinitelyOk
     nodeStageSecretRef:
       name: smb-creds
       namespace: csi-smb-provisioner
@@ -34,7 +34,7 @@ spec:
 kind: PersistentVolumeClaim
 apiVersion: v1
 metadata:
-  name: smb-pvc-stash-video
+  name: smb-pvc-stash-videos
   namespace: stash
 spec:
   accessModes:
@@ -42,5 +42,5 @@ spec:
   resources:
     requests:
       storage: 50Gi
-  volumeName: smb-pv-stash-video
+  volumeName: smb-pv-stash-videos
   storageClassName: "smb"
