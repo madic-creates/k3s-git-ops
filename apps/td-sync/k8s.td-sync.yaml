@@ -35,8 +35,8 @@ spec:
       serviceAccountName: td-sync
       # The upstream image sets no USER and would run as root. fsGroup makes
       # the Longhorn volume writable for UID 1000 instead. OnRootMismatch skips
-      # the recursive chown on every mount, which can race a still-running
-      # pod's litestream .ltx churn during a rollout.
+      # the recursive chown on every mount, which can race files changing
+      # on the volume at the same time.
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
@@ -51,6 +51,13 @@ spec:
           # currentValue and the image stops being tracked.
           image: forge.geekbundle.org/madic/td-sync:v0.69.0@sha256:4817e4377378d9dfd0f5d9fc3c4983772d1cba259a46806434dddf683273526f
           imagePullPolicy: IfNotPresent
+          # Bypass the image entrypoint, which wraps td-sync in Litestream.
+          # td-sync switches server.db to journal_mode=TRUNCATE on startup and
+          # needs an exclusive lock for that, while Litestream requires WAL and
+          # holds a permanent read lock. Since Litestream 0.5.20 takes that lock
+          # before starting td-sync, every start failed with SQLITE_BUSY.
+          # server.db is covered by the hourly backup-td-sync CronJob instead.
+          command: ["td-sync"]
           ports:
             - containerPort: 8080
               name: http
@@ -120,16 +127,6 @@ spec:
             - name: data
               mountPath: /data
               subPath: data
-            # The entrypoint always starts Litestream. Giving /backups a real
-            # mount means the file replica of server.db survives restarts and
-            # lands on persistent storage rather than a container layer.
-            # Deliberately NOT part of the restic backup: the backup-td-sync
-            # CronJob snapshots server.db directly via sqlite3 .backup, so this
-            # replica is redundant for restic purposes (the restic pod only
-            # mounts this PVC with subPath: data).
-            - name: data
-              mountPath: /backups
-              subPath: backups
       volumes:
         - name: data
           persistentVolumeClaim:

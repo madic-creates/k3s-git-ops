@@ -1,8 +1,8 @@
 ---
 # td-sync Network Policy
 #
-# td-sync talks to nobody: the `memory` email provider sends no mail, Litestream
-# replicates to the local filesystem only, and there are no outbound calls.
+# td-sync talks to nobody: the `memory` email provider sends no mail and
+# there are no outbound calls.
 # DNS egress is all it needs.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

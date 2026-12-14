@@ -17,50 +17,20 @@ account: unknown emails are silently accepted and suppressed for enumeration
 protection, so nothing actually gets created. `SYNC_ALLOW_SIGNUP` is not
 consulted by that endpoint at all, and stays `"false"` in this deployment.
 
-### The admin CLI does not work in this deployment
-
-`td-sync admin create-user` is upstream's provisioning command, but it cannot
-run here:
-
-```console
-$ kubectl exec -n td-sync deploy/td-sync -- td-sync admin create-user --email <address>
-error: open database: open database: set journal mode: database is locked (5) (SQLITE_BUSY)
-```
-
-The command opens the database and sets `journal_mode`, which needs an
-exclusive lock. Litestream — which the entrypoint wraps the server in — holds a
-long-running read transaction to stop WAL checkpoints, so that lock never
-becomes free. Upstream's note that the command should run "while the server is
-NOT holding the DB open" is therefore not advisory here but absolute: it would
-require stopping the deployment, and ArgoCD's `selfHeal` reverts a manual scale
-to zero.
-
-### Provisioning an account instead
-
-`POST /v1/auth/web/start` creates a user through the application's own code
-path when signup is open. Flip `SYNC_ALLOW_SIGNUP` to `"true"` in
-`apps/td-sync/k8s.td-sync.yaml`, push, wait for the rollout, then:
+Use the admin CLI instead. It works while the server is running:
 
 ```bash
-curl -sS -X POST https://td.internal.neese-web.de/v1/auth/web/start \
-  -H 'Content-Type: application/json' \
-  -d '{"email":"<address>","redirect_uri":"https://td.internal.neese-web.de/","state":"bootstrap"}'
+kubectl exec -n td-sync deploy/td-sync -- td-sync admin create-user --email <address>
 ```
 
-The response is always `{"status":"email_sent_if_allowed",...}` — it reveals
-nothing either way, so verify the result directly:
+The first user created becomes an admin automatically. Verify the result:
 
 ```bash
 kubectl exec -n td-sync deploy/td-sync -- \
   sqlite3 /data/server.db "SELECT id, email, is_admin FROM users;"
 ```
 
-Then set `SYNC_ALLOW_SIGNUP` back to `"false"` and push. The first user created
-becomes an admin automatically.
-
-Do not hand-write the row with `sqlite3`: `CreateUser` generates a prefixed id,
-decides admin status from the current user count, and writes timestamps in the
-driver's format.
+Do not hand-write the row with `sqlite3`: `CreateUser` generates a prefixed id, decides admin status from the current user count, and writes timestamps in the driver's format.
 
 ## Logging in
 
@@ -105,3 +75,20 @@ login attempt can complete that login.
 - `revoke-key` - revoke an API key
 
 Run any of them the same way, via `kubectl exec -n td-sync deploy/td-sync --`.
+
+## Why Litestream is disabled
+
+The image entrypoint wraps `td-sync` in [Litestream](https://litestream.io/){target=_blank}, which continuously replicates a SQLite database to a second location. This deployment bypasses it with `command: ["td-sync"]` because the two are incompatible:
+
+- `td-sync` sets `journal_mode=TRUNCATE` on startup. Switching away from WAL needs an exclusive lock.
+- Litestream requires WAL and holds a permanent read lock on the database.
+
+Up to Litestream 0.5.19 this worked only because `td-sync` usually opened the database first. Since 0.5.20 Litestream opens it before starting `td-sync`, and every start on an existing database fails with:
+
+```text
+open database: set journal mode: database is locked (5) (SQLITE_BUSY)
+```
+
+Little is lost: the replica was stored on the same Longhorn volume as the original. Off-volume backups come from the hourly `backup-td-sync` CronJob, which takes a consistent `sqlite3 .backup` snapshot and stores it with restic. Up to one hour of changes to `server.db` can be lost if the volume fails.
+
+The old replica is still in the `backups` directory of the `longhorn-pvc-td-sync-v2` volume. It is no longer mounted or updated, so do not restore from it.
