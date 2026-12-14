@@ -34,6 +34,12 @@ spec:
             value: "1002"
           - name: TZ
             value: "Europe/Berlin"
+          # Read by the StashScan extension
+          - name: STASH_API_KEY
+            valueFrom:
+              secretKeyRef:
+                name: nzbget-stash-api
+                key: STASH_API_KEY
         resources:
           requests:
             cpu: 100m
@@ -48,6 +54,9 @@ spec:
           # nzbget-ng checks that ScriptDir is writable (extension manager).
           - name: scripts
             mountPath: /app/nzbget/scripts
+          - name: stash-scan
+            mountPath: /app/nzbget/scripts/StashScan
+            readOnly: true
           - name: video
             mountPath: /vol_raidz1/video
           - name: music
@@ -63,6 +72,9 @@ spec:
         - name: scripts
           persistentVolumeClaim:
             claimName: longhorn-pvc-nzbget-scripts
+        - name: stash-scan
+          configMap:
+            name: nzbget-stash-scan
         - name: video
           hostPath:
             path: /vol_raidz1/video

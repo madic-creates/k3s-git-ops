@@ -1,0 +1,51 @@
+{
+  "main": "main.py",
+  "name": "StashScan",
+  "homepage": "https://github.com/madic-creates/k3s-git-ops",
+  "kind": "POST-PROCESSING",
+  "displayName": "Stash Scan",
+  "version": "1.0.0",
+  "nzbgetMinVersion": "23",
+  "author": "k3s-git-ops",
+  "license": "MIT",
+  "about": "Scans a finished download in Stash and identifies it against the configured stash-boxes.",
+  "queueEvents": "",
+  "requirements": ["The environment variable STASH_API_KEY must hold the Stash API key."],
+  "description": [
+    "Deployed from Git as a ConfigMap, changes made in the extension manager are lost.",
+    "Must be the last extension of a category so that Stash sees the final files."
+  ],
+  "options": [
+    {
+      "name": "Url",
+      "displayName": "Url",
+      "value": "http://stash.stash.svc.cluster.local",
+      "description": ["Base URL of Stash."],
+      "select": []
+    },
+    {
+      "name": "PathFrom",
+      "displayName": "Path From",
+      "value": "/vol_raidz1/video/DefinitelyOk",
+      "description": ["Library path as NZBGet sees it. Downloads outside of it are skipped."],
+      "select": []
+    },
+    {
+      "name": "PathTo",
+      "displayName": "Path To",
+      "value": "/data",
+      "description": ["The same path as Stash sees it."],
+      "select": []
+    },
+    {
+      "name": "Identify",
+      "displayName": "Identify",
+      "value": "yes",
+      "description": ["Also look up title, performers, studio and tags, and create missing ones."],
+      "select": ["yes", "no"]
+    }
+  ],
+  "commands": [],
+  "sections": [],
+  "taskTime": ""
+}

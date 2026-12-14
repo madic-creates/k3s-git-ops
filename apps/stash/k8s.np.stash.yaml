@@ -19,6 +19,15 @@ spec:
         - ports:
             - port: "9999"
               protocol: TCP
+    # NZBGet triggers scan and identify after a download (StashScan extension)
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: downloader
+            k8s:app.kubernetes.io/name: nzbget
+      toPorts:
+        - ports:
+            - port: "9999"
+              protocol: TCP
   egress:
     # DNS via CoreDNS
     - toEndpoints:

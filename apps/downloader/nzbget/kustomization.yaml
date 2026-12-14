@@ -14,3 +14,9 @@ resources:
 
 generators:
   - kustomize-secret-generator.yaml
+
+configMapGenerator:
+  - name: nzbget-stash-scan
+    files:
+      - extensions/StashScan/main.py
+      - extensions/StashScan/manifest.json

@@ -1,0 +1,35 @@
+# Stash API key for the StashScan extension. Same key as in
+# apps/stash/middleware.enc.yaml, change both together.
+apiVersion: v1
+kind: Secret
+metadata:
+    name: nzbget-stash-api
+    namespace: downloader
+    annotations:
+        kustomize.config.k8s.io/needs-hash: "true"
+stringData:
+    STASH_API_KEY: ENC[AES256_GCM,data:psafc3mFonRKr9/XrIw1LUSWEW6myIuJpZFPGxx+U0PQHQdwzvXcnUgv3FNOCFCP6JcYdO/Zi3oaR0h27Oi1/1GyhL9a7e37SypWgb5bsaUUFa8m27Gb0bjz1dgvzLgTsYn0jc3qWDGU8tQQVt0TRAod2Hnzdd4mxiZUGyhPbbszbuodK6X4eywi3QLfyNoQMGcK,iv:N4PZAXm7UGya2wXPnzQOgsbOklPUDpwVBr+ytDAqVdM=,tag:uj/MfL9lkty2FzTmM2C/OQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBIZWw2WUJRa1Rybi83VG1Q
+            ZmZPdFRPZ1JQOFVZL0l3WjhjWDd3WU9HTTBFCnNkNU1ieW8yMWhFQm9nMXBHd0g1
+            NWlCL1NJRjZ6bGQzcFBUcUVIN081d2cKLS0tIFRmY2JzbGlGd0Vkc2ZGak1Jcmd6
+            NmozYUM3QmhTQUZ1dk4xMWRpVDlCU1UKOCX7sHSeV6j6J84r4MHCZPMW7RtF/CbO
+            ffxRrWkMpSu7yDdErcOHyMywZFPD0YgQBd9khMQ8ryF9YtgSoZqfew==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCY1JHUVNGbDBCdTJydkQr
+            MC9HaW8rd3luVC9QSGNWTlcwK1d0UnJ0WmxZCjRHc05QM2c4aHJ1czh5NUdaODdk
+            NUl4RCtjVmJ3WWREQkF6MnYyK3hxeGMKLS0tIHVMblJ0Wng3a1h2RFdYWS8vVlRl
+            WnlSK0dHQXRUU1E4L3BPK0tHb091bk0Kgd7QigwKFwTOUFaT5tP4cTR2OgjeddHR
+            J4TNNZmJ8JpJqebluhKJCItTgl/DdV7d6ZmzXEnqyu32mILv9EJD4A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
+    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
+    lastmodified: "2026-12-14T10:14:14Z"
+    mac: ENC[AES256_GCM,data:v2SlmQSYLjRpKIBzs8yl+yNujTwouT2Q4qcdDwSxGVdS+6ST9PTHTwn2lk1Qnc6461988Arf/Fews4Km0ksyn1TVgUmZV7vmUQ3Zq7EaF6cmG1W9H+J4w95W2f0Nme1/i043xb1IZ++7Sjmtt6fUX83k5IGtCKRYsz14TURo0tc=,iv:m1Lg2VXvp3kaZfiNQxqE9pdxRXlbC0j6wbAUx554r+U=,tag:UIF2tuMH/Ss1pdQ2YEXjUQ==,type:str]
+    version: 3.13.3

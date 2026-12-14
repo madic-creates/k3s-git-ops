@@ -86,3 +86,12 @@ spec:
     - ports:
       - port: "5076"
         protocol: TCP
+  # StashScan extension: trigger scan and identify after a download
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: stash
+        k8s:app.kubernetes.io/name: stash
+    toPorts:
+    - ports:
+      - port: "9999"
+        protocol: TCP
