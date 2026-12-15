@@ -43,13 +43,10 @@ spec:
             - |
               set -eu
               # SHA256 pinned from the Hugging Face repos:
-              #   unsloth/Qwen3.5-9B-GGUF, Qwen/Qwen2.5-Coder-7B-Instruct-GGUF,
-              #   Sweaterdog/Andy-4, prism-ml/Ternary-Bonsai-2.5-27B-GGUF
+              #   unsloth/Qwen3.5-9B-GGUF, Qwen/Qwen2.5-Coder-7B-Instruct-GGUF
               cat > /tmp/models.sha256 <<'EOF'
               03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8  /models/Qwen3.5-9B-Q4_K_M.gguf
               1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6  /models/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
-              a0d6e2fd5a47f2fa0a7ab2454c928f166bc2c75ead73ff08f15d52d2b42d044a  /models/Andy-4.Q4_K_M.gguf
-              929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe  /models/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf
               EOF
               while read -r _ MODEL; do
                 test -f "$MODEL" || { echo "model file missing: $MODEL"; exit 1; }
@@ -62,30 +59,6 @@ spec:
             - name: models
               mountPath: /models
               readOnly: true
-        # Fetch the PrismML llama.cpp fork binaries (pinned release + SHA256)
-        # for the bonsai-27b model into a shared emptyDir. Needs HTTPS egress
-        # to GitHub, see k8s.np.llama-cpp.yaml. Re-downloaded on every pod
-        # start.
-        - name: fetch-prism-llama
-          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
-          command:
-            - sh
-            - -c
-            - |
-              set -eu
-              TAG=prism-b12232-f702476
-              FILE=llama-prism-b12232-f702476-bin-linux-cuda-12.8-x64.tar.gz
-              EXPECTED_SHA256=5aeef1a6c543765a488920a771c4cde0931b95f4cb52dfa9aa3c7e0e106d329f
-              wget -q -O /tmp/prism.tgz \
-                "https://github.com/PrismML-Eng/llama.cpp/releases/download/$TAG/$FILE"
-              echo "$EXPECTED_SHA256  /tmp/prism.tgz" | sha256sum -c -
-              tar -xzf /tmp/prism.tgz -C /prism
-              BIN=$(find /prism -name llama-server -type f | head -n1)
-              test -n "$BIN" || { echo "llama-server not found in archive"; exit 1; }
-              ln -sfn "$(dirname "$BIN")" /prism/current
-          volumeMounts:
-            - name: prism
-              mountPath: /prism
       containers:
         - name: llama-swap
           # llama.cpp's server-cuda image (CUDA 12.8) with llama-swap added;
@@ -125,11 +98,6 @@ spec:
             - name: models
               mountPath: /models
               readOnly: true
-            # Fork binaries staged by the fetch-prism-llama init container.
-            # Same mountPath, so the absolute /prism/current symlink resolves.
-            - name: prism
-              mountPath: /prism
-              readOnly: true
           # /health is answered by llama-swap itself (no API key needed) and
           # does not depend on a model being loaded.
           readinessProbe:
@@ -149,8 +117,6 @@ spec:
         - name: config
           configMap:
             name: llama-swap-config
-        - name: prism
-          emptyDir: {}
         - name: models
           hostPath:
             path: /vol_raidz1/downloads/llama-cpp/models
