@@ -157,7 +157,6 @@ helmCharts:
         - "--api.insecure=true"
         - "--entryPoints.web.proxyProtocol.insecure"
         - "--entryPoints.web.forwardedHeaders.insecure"
-        - "--entryPoints.web239.proxyProtocol.insecure"
         - "--entryPoints.web239.forwardedHeaders.insecure"
         #- "--accesslog=true"
       experimental:
