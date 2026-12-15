@@ -7,7 +7,7 @@ metadata:
         argocd.argoproj.io/sync-wave: "30"
         traefik.ingress.kubernetes.io/router.entrypoints: web239,websecure239
         traefik.ingress.kubernetes.io/router.tls: "true"
-        traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect@kubernetescrd,authelia-forwardauth-authelia-basic-forward-auth@kubernetescrd
+        traefik.ingress.kubernetes.io/router.middlewares: traefik-redirect@kubernetescrd,authelia-forwardauth-authelia@kubernetescrd
 spec:
     ingressClassName: traefik
     tls:
@@ -27,8 +27,7 @@ spec:
                             number: 8989
 sops:
     age:
-        - recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
-          enc: |
+        - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
             YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB3Sy8xQzFzamY3MXVnbXhL
             ejZGSFZRdDE2WjViUHIzV2pTdTR3RUNzajFjCjQ2eTBDVllEZDh1MjNSUnRRWjAz
@@ -36,8 +35,8 @@ sops:
             ZHpmem40YVdkVzJ6bUhhWURMeFJrZzQKAfzeoxRUshkBos4k+Y74nktZEuwyHKk+
             Ji9KqbTxGjEHbfrghFFnM0DY9CHLdg5sf2/Q8zflCVEdKXP9HqACWw==
             -----END AGE ENCRYPTED FILE-----
-        - recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
-          enc: |
+          recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
+        - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
             YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA1ZlZRTlBnRnFLWkF3QnpE
             SGxkeS9VNGJXTEE2a09mMmV0azBJcFBJVFNZCkk4b0xOU3lUK2tIeG94YWtLam1P
@@ -45,7 +44,8 @@ sops:
             bmFFUVNaNVZmZ0NLYWx6WTFDSFRoYzgKQHR5hmTQKyYo07/0siGfbbuwp83aH5pG
             12mfCQM7gIP0TUBsd3UAQee2C1aQK24k8HGDifV1hNnnHS2ER26mmg==
             -----END AGE ENCRYPTED FILE-----
-    lastmodified: "2025-12-07T08:22:22Z"
-    mac: ENC[AES256_GCM,data:tObrAwJK8Ajtt5wnprsViDj/O9OJOCuplopdL+T3Ny8qpWh0hn8Z/i9PAVIO+PYqdkHeLhs0MR9iPK9pHs14LpZKIPQVfMQ8rGwABL3iRDUBwYkFcrXKQ1lqzsIkxO4VHDEWfvZ0lCBUQmqd6r2u5uHzS8EIOAX5FC9eVHaVeeM=,iv:sG02ZoVxI76Kyrn6o5g60aIDKn+5dbziCt52fVAFAVM=,tag:mEOKE6wYpkBhGUpghl0qIQ==,type:str]
+          recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
     encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match)$
-    version: 3.11.0
+    lastmodified: "2026-12-15T09:19:48Z"
+    mac: ENC[AES256_GCM,data:BTE7m9yZQBtSz6W/ySzS3Rsoe4WZLwrtFD/3GgzHtfYxZwZiVV7mxhW+aLkKaDO8htpqdMYSzBU5ZgiEXhn6HtGq3zjPgpqv1nSxQcZbsru5HTDkoD8z+1jV7jfQM0H+iVJCdG5BY9O7yeaMhaR0MXGkFvoqPlrqfvNCNm05bLU=,iv:lT34ApF/qmgHf/NABFZcQhRx8hmiFw7f5/b63i2UiEI=,tag:Q9lBMUmmjSWsXZtAIAT+xQ==,type:str]
+    version: 3.13.3
