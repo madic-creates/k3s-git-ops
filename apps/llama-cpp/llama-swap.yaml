@@ -37,6 +37,16 @@ macros:
     --flash-attn on
     --jinja
 
+# GGUFs live on node04 in /vol_raidz1/downloads/llama-cpp/models (hostPath).
+# When staging a model, check its SHA256 once against the Hugging Face repo
+# and add the file to the verify-models init container in
+# k8s.deployment.llama-swap.yaml:
+#   sha256sum -c <<'EOF'
+#   03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8  Qwen3.5-9B-Q4_K_M.gguf
+#   1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6  Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
+#   EOF
+# (unsloth/Qwen3.5-9B-GGUF, Qwen/Qwen2.5-Coder-7B-Instruct-GGUF)
+
 models:
   qwen3.5-9b:
     name: Qwen3.5 9B

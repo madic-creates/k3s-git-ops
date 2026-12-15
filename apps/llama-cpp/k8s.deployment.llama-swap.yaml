@@ -33,8 +33,11 @@ spec:
         node-role/workload: zfs
       initContainers:
         # Fail fast with a clear error if the operator forgot to stage a GGUF
-        # on node04, or if a file got truncated. Cheaper than a failing model
-        # load later, which only shows up as a 500 to the client.
+        # on node04. Cheaper than a failing model load later, which only
+        # shows up as a 500 to the client. No SHA256 here: hashing ~10 GB
+        # took ~47 s on every pod start, and ZFS checksums the data at rest
+        # anyway. Verify the hash once when staging a model, see the list in
+        # llama-swap.yaml.
         - name: verify-models
           image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
           command:
@@ -42,19 +45,15 @@ spec:
             - -c
             - |
               set -eu
-              # SHA256 pinned from the Hugging Face repos:
-              #   unsloth/Qwen3.5-9B-GGUF, Qwen/Qwen2.5-Coder-7B-Instruct-GGUF
-              cat > /tmp/models.sha256 <<'EOF'
-              03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8  /models/Qwen3.5-9B-Q4_K_M.gguf
-              1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6  /models/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
-              EOF
-              while read -r _ MODEL; do
+              for MODEL in \
+                /models/Qwen3.5-9B-Q4_K_M.gguf \
+                /models/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
+              do
                 test -f "$MODEL" || { echo "model file missing: $MODEL"; exit 1; }
                 # GGUF magic number is the ASCII string "GGUF" at offset 0
                 head -c4 "$MODEL" | grep -q '^GGUF' || {
                   echo "not a GGUF file (header mismatch): $MODEL"; exit 1; }
-              done < /tmp/models.sha256
-              sha256sum -c /tmp/models.sha256
+              done
           volumeMounts:
             - name: models
               mountPath: /models
