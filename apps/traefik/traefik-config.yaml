@@ -63,6 +63,25 @@ spec:
       # An empty value removes the header.
       Remote-User: ""
 ---
+## Source IP allowlist for everything arriving on the internal VIP 192.168.1.239
+## (entrypoints web239/websecure239). Attached at entrypoint level in
+## kustomization.yaml, so it applies to every HTTP router there. Relies on
+## externalTrafficPolicy: Local on the vip239 Service to keep the client IP.
+## 10.42.0.0/16 (pod CIDR) is required: in-cluster clients such as checkmk and
+## prometheus-blackbox-exporter reach the internal hosts via the VIP, which
+## Cilium translates to the Traefik pod directly with the pod IP as source.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: ipallowlist-internal
+  namespace: traefik
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.168.1.0/24
+      - 192.168.2.0/24
+      - 10.42.0.0/16
+---
 ## Cluster internal expose prometheus metrics
 apiVersion: v1
 kind: Service

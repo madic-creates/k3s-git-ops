@@ -87,6 +87,8 @@ helmCharts:
           exposedPort: 80
           http:
             aliasHeadersStrategy: delete
+            middlewares:
+              - traefik-ipallowlist-internal@kubernetescrd
         websecure239:
           port: 8444
           expose:
@@ -95,6 +97,10 @@ helmCharts:
           exposedPort: 443
           http:
             aliasHeadersStrategy: delete
+            # Source IP allowlist, see Middleware ipallowlist-internal in
+            # traefik-config.yaml.
+            middlewares:
+              - traefik-ipallowlist-internal@kubernetescrd
             tls:
               enabled: true
         # Dedicated entrypoint for the CheckMK agent-receiver (TLS passthrough).
