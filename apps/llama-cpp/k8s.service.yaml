@@ -5,11 +5,9 @@ metadata:
   name: llama-cpp
   namespace: llama-cpp
 spec:
-  # Selects on `app` only, so traffic reaches whichever model Deployment is
-  # currently scaled up (qwen2.5-coder, andy-4, qwen3.5-9b or bonsai-27b).
-  # The single node GPU acts as a mutex: only one model pod can be Running at
-  # a time, the others stay Pending, so this Service never load-balances
-  # across two different models.
+  # Selects the llama-swap pod (k8s.deployment.llama-swap.yaml), which routes
+  # each request to the model named in it. The embedding server has its own
+  # Service (llama-cpp-embed). The Ingress points here.
   selector:
     app: llama-cpp
   ports:

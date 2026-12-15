@@ -1,0 +1,132 @@
+# llama-swap configuration, rendered into a ConfigMap by configMapGenerator in
+# kustomization.yaml (hashed name, so a change here rolls the pod).
+#
+# llama-swap is the single OpenAI-compatible endpoint behind the llama-cpp
+# Service. It starts the llama-server process for the `model` named in a
+# request, stops the previous one (only one model fits the 8 GB RTX 3060 Ti)
+# and unloads it again after `ttl` seconds without requests, which frees the
+# VRAM for snapotter (the GPU is time-sliced, without VRAM isolation).
+#
+# Model IDs are the former llama-server --alias values, so clients keep their
+# configured model names (paperless-ngx sends "qwen3.5-9b"). Unknown model
+# names now get a 404 instead of being served by whatever model was loaded.
+#
+# Auth: llama-swap checks the API key (Bearer or x-api-key) on every API
+# endpoint; only /health and the static /ui assets are open. The llama-server
+# children listen on 127.0.0.1 and need no key of their own.
+
+# Cold loads read up to ~6 GB from the ZFS pool on node04.
+healthCheckTimeout: 300
+logLevel: info
+# Also print llama-server output to the container log (kubectl logs).
+logToStdout: both
+
+apiKeys:
+  - "${env.API_KEY}"
+
+macros:
+  # Shared by every model; --port is assigned by llama-swap per process.
+  # --n-gpu-layers is unset for most models: --fit (default on) keeps all
+  # layers on the GPU if weights + KV cache fit and otherwise offloads layers
+  # to the CPU (with a log line).
+  server-args: >-
+    --host 127.0.0.1
+    --port ${PORT}
+    --cache-type-k q8_0
+    --cache-type-v q8_0
+    --flash-attn on
+    --jinja
+
+models:
+  qwen3.5-9b:
+    name: Qwen3.5 9B
+    description: Agentic / tool-calling model, fully on GPU (Q4_K_M, 64k ctx)
+    ttl: 1800
+    cmd: |
+      /app/llama-server ${server-args}
+      --model /models/Qwen3.5-9B-Q4_K_M.gguf
+      --alias ${MODEL_ID}
+      --ctx-size 65536
+      # Two slots sharing one 64k KV pool: opencode fires a title request
+      # next to every agent request, and with a single slot the title run
+      # blocked the agent request until the client timed out.
+      --parallel 2
+      --kv-unified
+      # Hard caps for requests that send no max_tokens: opencode's title
+      # request once looped in thinking for 20k+ tokens and held the slot.
+      # 16384 matches limit.output in the opencode config.
+      --n-predict 16384
+      --reasoning-budget 8192
+      # Qwen's recommended sampling for thinking mode, precise coding.
+      # Clients can still override per request.
+      --temp 0.6
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.0
+
+  qwen2.5-coder-7b:
+    name: Qwen2.5 Coder 7B
+    description: Code completion / chat (Q4_K_M, 32k ctx)
+    aliases:
+      - qwen2.5-coder
+    ttl: 1800
+    cmd: |
+      /app/llama-server ${server-args}
+      --model /models/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
+      --alias ${MODEL_ID}
+      --n-gpu-layers 99
+      --ctx-size 32768
+      --parallel 1
+
+  andy-4:
+    name: Andy-4
+    description: Mindcraft / Minecraft agent model (DeepSeek-R1-Distill-Llama-8B, Q4_K_M)
+    ttl: 1800
+    cmd: |
+      /app/llama-server ${server-args}
+      --model /models/Andy-4.Q4_K_M.gguf
+      --alias ${MODEL_ID}
+      --n-gpu-layers 99
+      # Andy-4 ships with an 8192-token context window.
+      --ctx-size 8192
+      --parallel 1
+
+  # EXPERIMENT: Ternary Bonsai 2.5 27B (PTQ1_0, ~6.0 GB). PTQ1_0 only runs on
+  # PrismML's llama.cpp fork, which the fetch-prism-llama init container
+  # stages in /prism/current (CUDA 12.8 build, same CUDA runtime as the image).
+  # ggml loads backends from the executable dir AND the cwd; the image workdir
+  # /app holds the upstream backends (built against libggml-base.so.1) and
+  # loading them next to the fork's .so.0 aborts with
+  # GGML_ASSERT(prev != ggml_uncaught_exception). Hence the cd before exec.
+  # Text-only: the mmproj vision file is not loaded to save VRAM.
+  bonsai-27b:
+    name: Ternary Bonsai 2.5 27B
+    description: Experimental 1.58-bit 27B model (PrismML fork, 32k ctx)
+    ttl: 1800
+    env:
+      - "LD_LIBRARY_PATH=/prism/current:/usr/local/nvidia/lib64:/usr/local/nvidia/lib:/usr/local/cuda/lib64"
+    cmd: |
+      sh -c 'cd /prism/current && exec ./llama-server "$@"' llama-server
+      ${server-args}
+      --model /models/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf
+      --alias ${MODEL_ID}
+      # 32k because opencode's system prompt + tool definitions alone are
+      # ~13k tokens; at 16k the session hit compaction after a few tool
+      # calls and failed.
+      --ctx-size 32768
+      # Two slots sharing one KV pool, like qwen3.5-9b.
+      --parallel 2
+      --kv-unified
+      # Hard cap for requests that send no max_tokens; the model docs
+      # suggest a high cap so thinking does not cut off the answer.
+      --n-predict 16384
+      # PrismML's recommended sampling for thinking mode. --min-p 0 must be
+      # explicit, llama.cpp otherwise applies 0.05.
+      --temp 1.0
+      --top-p 0.95
+      --top-k 20
+      --min-p 0.0
+      # Cap thinking so it cannot eat the whole budget; return it in
+      # reasoning_content instead of inline.
+      --reasoning-budget 4096
+      --reasoning-format deepseek

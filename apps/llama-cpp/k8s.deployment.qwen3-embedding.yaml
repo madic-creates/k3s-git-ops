@@ -4,7 +4,7 @@
 # Separate from the GPU chat models on purpose:
 # - label app: llama-cpp-embed, so the shared llama-cpp Service (selector
 #   app: llama-cpp) never routes chat traffic here;
-# - no GPU, so it stays up while the chat models are switched by hand.
+# - no GPU, so it stays up while llama-swap swaps the chat models.
 # Qwen3-Embedding-0.6B was picked over embeddinggemma-300M and bge-m3 in a
 # local test on German household documents: similar query retrieval, but
 # clearly better document-to-document similarity, which is what paperless

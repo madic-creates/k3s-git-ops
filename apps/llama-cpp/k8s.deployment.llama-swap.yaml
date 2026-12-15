@@ -1,0 +1,157 @@
+---
+# llama-swap: one OpenAI-compatible endpoint for all GPU chat models. It starts
+# the llama-server process for the requested model on demand, swaps models
+# (one at a time on the 8 GB RTX 3060 Ti) and unloads them after the
+# per-model ttl. Models and their flags live in llama-swap.yaml.
+# The CPU embedding server stays a separate Deployment
+# (k8s.deployment.qwen3-embedding.yaml) so paperless indexing never competes
+# with the chat models for a swap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llama-swap
+  namespace: llama-cpp
+  labels:
+    app: llama-cpp
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    # The GPU is time-sliced into two slots (llama-cpp + snapotter); a rolling
+    # update would need a third and deadlock on nvidia.com/gpu.
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llama-cpp
+  template:
+    metadata:
+      labels:
+        app: llama-cpp
+    spec:
+      runtimeClassName: nvidia
+      nodeSelector:
+        node-role/workload: zfs
+      initContainers:
+        # Fail fast with a clear error if the operator forgot to stage a GGUF
+        # on node04, or if a file got truncated. Cheaper than a failing model
+        # load later, which only shows up as a 500 to the client.
+        - name: verify-models
+          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              # SHA256 pinned from the Hugging Face repos:
+              #   unsloth/Qwen3.5-9B-GGUF, Qwen/Qwen2.5-Coder-7B-Instruct-GGUF,
+              #   Sweaterdog/Andy-4, prism-ml/Ternary-Bonsai-2.5-27B-GGUF
+              cat > /tmp/models.sha256 <<'EOF'
+              03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8  /models/Qwen3.5-9B-Q4_K_M.gguf
+              1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6  /models/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf
+              a0d6e2fd5a47f2fa0a7ab2454c928f166bc2c75ead73ff08f15d52d2b42d044a  /models/Andy-4.Q4_K_M.gguf
+              929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe  /models/Ternary-Bonsai-2.5-27B-PTQ1_0.gguf
+              EOF
+              while read -r _ MODEL; do
+                test -f "$MODEL" || { echo "model file missing: $MODEL"; exit 1; }
+                # GGUF magic number is the ASCII string "GGUF" at offset 0
+                head -c4 "$MODEL" | grep -q '^GGUF' || {
+                  echo "not a GGUF file (header mismatch): $MODEL"; exit 1; }
+              done < /tmp/models.sha256
+              sha256sum -c /tmp/models.sha256
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+        # Fetch the PrismML llama.cpp fork binaries (pinned release + SHA256)
+        # for the bonsai-27b model into a shared emptyDir. Needs HTTPS egress
+        # to GitHub, see k8s.np.llama-cpp.yaml. Re-downloaded on every pod
+        # start.
+        - name: fetch-prism-llama
+          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              TAG=prism-b12232-f702476
+              FILE=llama-prism-b12232-f702476-bin-linux-cuda-12.8-x64.tar.gz
+              EXPECTED_SHA256=5aeef1a6c543765a488920a771c4cde0931b95f4cb52dfa9aa3c7e0e106d329f
+              wget -q -O /tmp/prism.tgz \
+                "https://github.com/PrismML-Eng/llama.cpp/releases/download/$TAG/$FILE"
+              echo "$EXPECTED_SHA256  /tmp/prism.tgz" | sha256sum -c -
+              tar -xzf /tmp/prism.tgz -C /prism
+              BIN=$(find /prism -name llama-server -type f | head -n1)
+              test -n "$BIN" || { echo "llama-server not found in archive"; exit 1; }
+              ln -sfn "$(dirname "$BIN")" /prism/current
+          volumeMounts:
+            - name: prism
+              mountPath: /prism
+      containers:
+        - name: llama-swap
+          # llama.cpp's server-cuda image (CUDA 12.8) with llama-swap added;
+          # the tag pins both versions: v<llama-swap>-cuda-b<llama.cpp build>.
+          # Entrypoint: /app/llama-swap -config /app/config.yaml -watch-config
+          image: ghcr.io/mostlygeek/llama-swap:v282-cuda-b13258@sha256:10bb21ea6ef78222a0a009d49bc149a9cfa8d13f55c6bb5491bbf0f0c5fd829f
+          env:
+            # Referenced as ${env.API_KEY} in llama-swap.yaml (apiKeys).
+            - name: API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: llama-cpp-env
+                  key: API_KEY
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            requests:
+              cpu: "2"
+              memory: 8Gi
+              nvidia.com/gpu: 1
+            limits:
+              cpu: "4"
+              # Layers that do not fit in VRAM live in (mmap'd) system RAM.
+              memory: 12Gi
+              nvidia.com/gpu: 1
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /app/config.yaml
+              subPath: config.yaml
+              readOnly: true
+            - name: models
+              mountPath: /models
+              readOnly: true
+            # Fork binaries staged by the fetch-prism-llama init container.
+            # Same mountPath, so the absolute /prism/current symlink resolves.
+            - name: prism
+              mountPath: /prism
+              readOnly: true
+          # /health is answered by llama-swap itself (no API key needed) and
+          # does not depend on a model being loaded.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            failureThreshold: 4
+      volumes:
+        - name: config
+          configMap:
+            name: llama-swap-config
+        - name: prism
+          emptyDir: {}
+        - name: models
+          hostPath:
+            path: /vol_raidz1/downloads/llama-cpp/models
+            type: Directory

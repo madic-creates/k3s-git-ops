@@ -58,7 +58,8 @@ spec:
           rules:
             dns:
               - matchPattern: "*"
-    # Bonsai init container: download PrismML llama.cpp fork release
+    # fetch-prism-llama init container (bonsai-27b): download the PrismML
+    # llama.cpp fork release
     - toFQDNs:
         - matchName: github.com
         - matchName: release-assets.githubusercontent.com

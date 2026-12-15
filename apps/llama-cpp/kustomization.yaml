@@ -4,14 +4,18 @@ namespace: llama-cpp
 resources:
   - namespace.yaml
   - k8s.service.yaml
-  - k8s.deployment.qwen2.5-coder.yaml
-  - k8s.deployment.andy-4.yaml
-  - k8s.deployment.qwen3.5-9b.yaml
-  - k8s.deployment.bonsai-27b.yaml
+  - k8s.deployment.llama-swap.yaml
   - k8s.deployment.qwen3-embedding.yaml
   - k8s.np.llama-cpp-default-deny.yaml
   - k8s.np.llama-cpp.yaml
   - k8s.np.llama-cpp-embed.yaml
+
+# llama-swap model configuration. Hashed name, so a config change rolls the
+# pod (the file is mounted via subPath and would not update in place).
+configMapGenerator:
+  - name: llama-swap-config
+    files:
+      - config.yaml=llama-swap.yaml
 
 # ksops decrypts secrets.enc.yaml and llama-cpp.ingress.enc.yaml at build time
 # and produces the resources as if they were regular resources. The encrypted
