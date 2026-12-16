@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: tamagotchi
-          image: ghcr.io/madic-creates/tamagotchi:latest@sha256:6d2b268bbdf21086d75bd3ce040d83c7bf266c620b8b84f8c6aa739ba52996bb
+          image: ghcr.io/madic-creates/tamagotchi:latest@sha256:e0f24d3e596ecae61b8a2568acf0d8ffdc45b0b4f6ae3c8f42a117b0e9497866
           ports:
             - containerPort: 8080
               name: http
