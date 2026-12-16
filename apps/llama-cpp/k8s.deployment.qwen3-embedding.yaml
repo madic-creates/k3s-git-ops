@@ -60,7 +60,7 @@ spec:
               readOnly: true
       containers:
         - name: llama-cpp
-          image: ghcr.io/ggml-org/llama.cpp:server@sha256:9547102e04ebb17443c8251ee0dd7fddfe4ecfe5a770d8a8dfba6ad12abc84b0
+          image: ghcr.io/ggml-org/llama.cpp:server@sha256:7a29ee87450829dc927eca94657029b1a62c951acadc4587c91a786b6e7a2c5a
           args:
             - --model
             - /models/Qwen3-Embedding-0.6B-Q8_0.gguf
