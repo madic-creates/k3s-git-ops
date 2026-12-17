@@ -5,7 +5,7 @@
 
 image:
   repository: ghcr.io/madic-creates/code-server-toolbox
-  tag: 'latest@sha256:d1ce31d947100830592eefdf5879203cf0a45c15217b27770858f7e2a42d62f9'
+  tag: 'latest@sha256:c08bfbda001cc8d0fbad4d2e8b99a058e8665f2345a875c032c97b0d1b9ece62'
   pullPolicy: IfNotPresent
 
 # Auth disabled — code-server is fronted by Authelia via the Ingress.
