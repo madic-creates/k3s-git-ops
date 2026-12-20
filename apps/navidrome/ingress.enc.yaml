@@ -7,7 +7,7 @@ spec:
     entryPoints:
         - websecure
     routes:
-        - match: ENC[AES256_GCM,data:b5/R+q0De3DJKtHUKMywq88/ZRcf9MCMa8BIubULC50CDEPbIkWfxkbaptC3vI0TDw==,iv:GvZB7rheBXvn4hTSDAJ6aByRd146yqH0ieNSFL/z7sw=,tag:YuI3dNc/u5C0opc0vrGT5w==,type:str]
+        - match: ENC[AES256_GCM,data:w9Gk4lQhJ+DcrAbjAhcbiK0mz8veAcCbjQ0HyvujVUlC4IKoyTloPWYwGNe+H3gNeQ==,iv:Y/6FEy9WX03PJS00hnRvnxqfgDdO24P/zHwDtXGYZ/Q=,tag:gU7tz0mYUfEc05VdYjJBow==,type:str]
           kind: Rule
           middlewares:
             - name: redirect
@@ -24,25 +24,25 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBFUzFmbVkzRXZsNzVUTGIy
-            bU5kWW11a1pHRmc0NFpUVnZWaGY2R2tHZlNNCkNSTmF1ZWNjV0VzZEoyR3VieG1M
-            QXM5bTd5Tm1SODNDdldRcE8rSDNGS1kKLS0tIDBJSDR0REtLYTN3dzJzM1VLMFha
-            WjRWUEZSWGMrZGR1SVZWRkNPemhzZ1EKJDmIWnvwaM/Ii00xnZVi6G3Vl4A0HMUf
-            fxZjvy3+mASgLM0sNKiTNRYyVkbcV1NJifCQpDMbbi5QRqZAq3oK3Q==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA4QmtCTWhialMxMkdsSzF2
+            eWxZQXM1ZTAybDJ6a2I2OUpOMDEwOFVVVkVRCkdSNjZENTlvaDhXS1hmV1Q0VVVO
+            U0NVZmVHdXlPOGgwM3JRZmkzZm5JWDAKLS0tIC8yM2ZjbHh5SE0yYnRjUDQvcHZ5
+            Q0JDcVRpQ1JGWnYrZlhQVytSbEROTEUKMy36ojNNN8aUVKalOJiT9m0MPuYMtSL7
+            mp2nTwsoCCheP1wBFl51UrPC7EuIG3ImTCSM+pU6K/4q8IqQuOGfPA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAzYlNwSXArOGJJSEpwS29O
-            dHJ6WVFQZFJlbEhoZ0l3TGxPbVRHYXorUUZvCitUZjNRMnJrbit0Q05Dak9Mc1U5
-            c3RjNjFuMFptRE1Ja1JSbU8xallPOHMKLS0tIDYrdGRubTdUN0hQdGo1OTVrdUdQ
-            TldTc2EvcXl2QWhhc3pnUkpxVUVsNkkKCsWuZCNRGTDy4rlfzPE7riqNA12vC5sS
-            HP+ugZtT1KTpELXVn4v4GvGKPKTX/SEh43mtW0t242zpT13W/BN0HA==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBQM21WZWlYYWMxT1FSbGl2
+            ajJlVmZsMFFmWVg3WVU2TE9hTXZIUTlRMzFFClYrWGxQNlBIOTNtSklpWi9lOFFn
+            a0l4eVVkMEVDY1g1RUkyZWV5aHVnOVUKLS0tIG4rK2RRbUp6aHhnbjRyb0Ezd2t2
+            N3pMcVZEbUx3b25FdW5GekZobjZQT2sK4SNMhYNbPoQN7rWOfi2bPr9dUT0h6jTG
+            3ZzTLqGLzJGx2O5VWcMCgHzJT2rMwgGb/ExfFRTCiMCxUrBBxOqEdg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
-    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match)$
-    lastmodified: "2026-11-28T08:08:06Z"
-    mac: ENC[AES256_GCM,data:vd1Mx5zFLb3GAYsja9FsIv7ciKADmFYHeQFG9+7++r9ikz5i6bIXIoR+pVqU2icW1PkHRHwY6MV77Tm6RIQ/9OFSlbQA/tj3gJhH1BZb+dv+bUa9MXZuJD7CXVtAzE+fFf1cHwfzK409Nxo5Xjyy9fG5ZT0NbAtKEFciB3F7LqI=,iv:Cgukx7JCIJFhuer8/KAu/otJSeCtOh8GCD6Ost8kvrc=,tag:1tgGHdaCywRtiq/6CzSU7g==,type:str]
+    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
+    lastmodified: "2026-12-20T12:53:48Z"
+    mac: ENC[AES256_GCM,data:8b1CzWe6SSt7GV/y/xyRoUq/N8IAPbjXpnSzXtYfFUmwEaTqNabiO+VXoMMJrJvbmFkyoVUdXBxyx+29N0ZWfUZAishenMqlBJMh21Lz3rlwdNMUttOCWBZcaRWQFG+JeCTLJ3ZTxin9IId7H1OjyQq/s34FDMWztDafd+d0JtI=,iv:gQbWBM3qNNEORC7etDc2YXKXxSLw4pn6krvfqVowsnM=,tag:PFOZe6UFKT2N667yR+oAtQ==,type:str]
     version: 3.13.3
 ---
 apiVersion: traefik.io/v1alpha1
@@ -54,7 +54,7 @@ spec:
     entryPoints:
         - websecure
     routes:
-        - match: ENC[AES256_GCM,data:I5wAZC3i02Egisn0MMApSmYA/J2bjWSmUPFq6jKA3KzpF0nUBXcLjoCbpcBxmVqt7OKzozGxYtgbhkK/HO999I2l0oxRx6i5oUQYeq10iZXeqMs=,iv:v9HGJc8D4U1BmGHk9R1cMzADOG3p4s5XgLftpwCJVJI=,tag:re249Y8L0zFOix0eU8B+FA==,type:str]
+        - match: ENC[AES256_GCM,data:l6Gh878oh7PuaxtKBHyUSVa5ierOu7hfkJTPDRE2W6QxcEhi/VK7HR0X0vtk5BRUMdt5YN8ah2H5ICANezhmstlP8gXVKF+JZOOt48/594L+COY=,iv:vPoVhak/MV/BZy+goFDjYpfJJ+aT7SX0CB4NHgdGL5I=,tag:vjamhEF15xBN3hJbgFPyoQ==,type:str]
           kind: Rule
           middlewares:
             - name: redirect
@@ -71,25 +71,25 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBFUzFmbVkzRXZsNzVUTGIy
-            bU5kWW11a1pHRmc0NFpUVnZWaGY2R2tHZlNNCkNSTmF1ZWNjV0VzZEoyR3VieG1M
-            QXM5bTd5Tm1SODNDdldRcE8rSDNGS1kKLS0tIDBJSDR0REtLYTN3dzJzM1VLMFha
-            WjRWUEZSWGMrZGR1SVZWRkNPemhzZ1EKJDmIWnvwaM/Ii00xnZVi6G3Vl4A0HMUf
-            fxZjvy3+mASgLM0sNKiTNRYyVkbcV1NJifCQpDMbbi5QRqZAq3oK3Q==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA4QmtCTWhialMxMkdsSzF2
+            eWxZQXM1ZTAybDJ6a2I2OUpOMDEwOFVVVkVRCkdSNjZENTlvaDhXS1hmV1Q0VVVO
+            U0NVZmVHdXlPOGgwM3JRZmkzZm5JWDAKLS0tIC8yM2ZjbHh5SE0yYnRjUDQvcHZ5
+            Q0JDcVRpQ1JGWnYrZlhQVytSbEROTEUKMy36ojNNN8aUVKalOJiT9m0MPuYMtSL7
+            mp2nTwsoCCheP1wBFl51UrPC7EuIG3ImTCSM+pU6K/4q8IqQuOGfPA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAzYlNwSXArOGJJSEpwS29O
-            dHJ6WVFQZFJlbEhoZ0l3TGxPbVRHYXorUUZvCitUZjNRMnJrbit0Q05Dak9Mc1U5
-            c3RjNjFuMFptRE1Ja1JSbU8xallPOHMKLS0tIDYrdGRubTdUN0hQdGo1OTVrdUdQ
-            TldTc2EvcXl2QWhhc3pnUkpxVUVsNkkKCsWuZCNRGTDy4rlfzPE7riqNA12vC5sS
-            HP+ugZtT1KTpELXVn4v4GvGKPKTX/SEh43mtW0t242zpT13W/BN0HA==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBQM21WZWlYYWMxT1FSbGl2
+            ajJlVmZsMFFmWVg3WVU2TE9hTXZIUTlRMzFFClYrWGxQNlBIOTNtSklpWi9lOFFn
+            a0l4eVVkMEVDY1g1RUkyZWV5aHVnOVUKLS0tIG4rK2RRbUp6aHhnbjRyb0Ezd2t2
+            N3pMcVZEbUx3b25FdW5GekZobjZQT2sK4SNMhYNbPoQN7rWOfi2bPr9dUT0h6jTG
+            3ZzTLqGLzJGx2O5VWcMCgHzJT2rMwgGb/ExfFRTCiMCxUrBBxOqEdg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
-    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match)$
-    lastmodified: "2026-11-28T08:08:06Z"
-    mac: ENC[AES256_GCM,data:vd1Mx5zFLb3GAYsja9FsIv7ciKADmFYHeQFG9+7++r9ikz5i6bIXIoR+pVqU2icW1PkHRHwY6MV77Tm6RIQ/9OFSlbQA/tj3gJhH1BZb+dv+bUa9MXZuJD7CXVtAzE+fFf1cHwfzK409Nxo5Xjyy9fG5ZT0NbAtKEFciB3F7LqI=,iv:Cgukx7JCIJFhuer8/KAu/otJSeCtOh8GCD6Ost8kvrc=,tag:1tgGHdaCywRtiq/6CzSU7g==,type:str]
+    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
+    lastmodified: "2026-12-20T12:53:48Z"
+    mac: ENC[AES256_GCM,data:8b1CzWe6SSt7GV/y/xyRoUq/N8IAPbjXpnSzXtYfFUmwEaTqNabiO+VXoMMJrJvbmFkyoVUdXBxyx+29N0ZWfUZAishenMqlBJMh21Lz3rlwdNMUttOCWBZcaRWQFG+JeCTLJ3ZTxin9IId7H1OjyQq/s34FDMWztDafd+d0JtI=,iv:gQbWBM3qNNEORC7etDc2YXKXxSLw4pn6krvfqVowsnM=,tag:PFOZe6UFKT2N667yR+oAtQ==,type:str]
     version: 3.13.3
 ---
 apiVersion: traefik.io/v1alpha1
@@ -101,7 +101,7 @@ spec:
     entryPoints:
         - websecure
     routes:
-        - match: ENC[AES256_GCM,data:NQLmfhO2gbx5AKcaG2sjpiefi9tRTcSrC9UhEZq3EP1LBuMrRZhTSAfKyiFzAmQ0AzBLqicUtg==,iv:eUqryPhB4f+Yke8yltdr/mkecknpgmfYb/FspBq2QTY=,tag:izGkIskT7b4CYngixVoaVA==,type:str]
+        - match: ENC[AES256_GCM,data:Iz7SNC7imL4tk+9AlUygQJkBqGoNlQznlA0FATSjwlx9sOejzww/B60+7Bww1JgNWO4yG+7Vyw==,iv:PDp/LZHFM8oOFHEc01oHSyTMQvcPxxKHVCsPdwcKWt4=,tag:QgKTpJddoYc26Sp42cUWew==,type:str]
           kind: Rule
           middlewares:
             - name: redirect
@@ -118,23 +118,75 @@ sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBFUzFmbVkzRXZsNzVUTGIy
-            bU5kWW11a1pHRmc0NFpUVnZWaGY2R2tHZlNNCkNSTmF1ZWNjV0VzZEoyR3VieG1M
-            QXM5bTd5Tm1SODNDdldRcE8rSDNGS1kKLS0tIDBJSDR0REtLYTN3dzJzM1VLMFha
-            WjRWUEZSWGMrZGR1SVZWRkNPemhzZ1EKJDmIWnvwaM/Ii00xnZVi6G3Vl4A0HMUf
-            fxZjvy3+mASgLM0sNKiTNRYyVkbcV1NJifCQpDMbbi5QRqZAq3oK3Q==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA4QmtCTWhialMxMkdsSzF2
+            eWxZQXM1ZTAybDJ6a2I2OUpOMDEwOFVVVkVRCkdSNjZENTlvaDhXS1hmV1Q0VVVO
+            U0NVZmVHdXlPOGgwM3JRZmkzZm5JWDAKLS0tIC8yM2ZjbHh5SE0yYnRjUDQvcHZ5
+            Q0JDcVRpQ1JGWnYrZlhQVytSbEROTEUKMy36ojNNN8aUVKalOJiT9m0MPuYMtSL7
+            mp2nTwsoCCheP1wBFl51UrPC7EuIG3ImTCSM+pU6K/4q8IqQuOGfPA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSAzYlNwSXArOGJJSEpwS29O
-            dHJ6WVFQZFJlbEhoZ0l3TGxPbVRHYXorUUZvCitUZjNRMnJrbit0Q05Dak9Mc1U5
-            c3RjNjFuMFptRE1Ja1JSbU8xallPOHMKLS0tIDYrdGRubTdUN0hQdGo1OTVrdUdQ
-            TldTc2EvcXl2QWhhc3pnUkpxVUVsNkkKCsWuZCNRGTDy4rlfzPE7riqNA12vC5sS
-            HP+ugZtT1KTpELXVn4v4GvGKPKTX/SEh43mtW0t242zpT13W/BN0HA==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBQM21WZWlYYWMxT1FSbGl2
+            ajJlVmZsMFFmWVg3WVU2TE9hTXZIUTlRMzFFClYrWGxQNlBIOTNtSklpWi9lOFFn
+            a0l4eVVkMEVDY1g1RUkyZWV5aHVnOVUKLS0tIG4rK2RRbUp6aHhnbjRyb0Ezd2t2
+            N3pMcVZEbUx3b25FdW5GekZobjZQT2sK4SNMhYNbPoQN7rWOfi2bPr9dUT0h6jTG
+            3ZzTLqGLzJGx2O5VWcMCgHzJT2rMwgGb/ExfFRTCiMCxUrBBxOqEdg==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
-    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match)$
-    lastmodified: "2026-11-28T08:08:06Z"
-    mac: ENC[AES256_GCM,data:vd1Mx5zFLb3GAYsja9FsIv7ciKADmFYHeQFG9+7++r9ikz5i6bIXIoR+pVqU2icW1PkHRHwY6MV77Tm6RIQ/9OFSlbQA/tj3gJhH1BZb+dv+bUa9MXZuJD7CXVtAzE+fFf1cHwfzK409Nxo5Xjyy9fG5ZT0NbAtKEFciB3F7LqI=,iv:Cgukx7JCIJFhuer8/KAu/otJSeCtOh8GCD6Ost8kvrc=,tag:1tgGHdaCywRtiq/6CzSU7g==,type:str]
+    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
+    lastmodified: "2026-12-20T12:53:48Z"
+    mac: ENC[AES256_GCM,data:8b1CzWe6SSt7GV/y/xyRoUq/N8IAPbjXpnSzXtYfFUmwEaTqNabiO+VXoMMJrJvbmFkyoVUdXBxyx+29N0ZWfUZAishenMqlBJMh21Lz3rlwdNMUttOCWBZcaRWQFG+JeCTLJ3ZTxin9IId7H1OjyQq/s34FDMWztDafd+d0JtI=,iv:gQbWBM3qNNEORC7etDc2YXKXxSLw4pn6krvfqVowsnM=,tag:PFOZe6UFKT2N667yR+oAtQ==,type:str]
+    version: 3.13.3
+---
+# OpenSubsonic API key logins skip Authelia, Navidrome validates the key itself.
+# strip-remote-user is mandatory here, otherwise a spoofed Remote-User header
+# logs the client in as any user. getOpenSubsonicExtensions is public by spec,
+# clients use it to detect API key support. No access logs: the key is in the URL.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+    name: navidrome-subsonic-apikey
+    namespace: media
+spec:
+    entryPoints:
+        - websecure
+    routes:
+        - match: ENC[AES256_GCM,data:ryFtwCJeDzxRQ2VqU2IbmhAxVDoSDRTsF3oPxMqtap7TulMqXvjcU8Y1ynKk2DRlngh8JqXithvgOgvLebCSnVDvo4Xw0RUkBXpQCHq0Cev0W5pAc5NH0jSjHiuzFLIIBKBJF8ZYZjDNZdwhYTJZvw/2++UI1i43IRWoq1IYPb02OTXCpXem2rNLr6jm2uN1u84K6dV48MovL8tCP7Kl0dK7LLF0ZA==,iv:AQYjfY0aFRQQYGubWd6p3IYv2ZbAKmYFiuwXN2znIko=,tag:tJFT2+fMz4nVyhIiTxi6cQ==,type:str]
+          kind: Rule
+          priority: 1000
+          middlewares:
+            - name: redirect
+              namespace: traefik
+            - name: strip-remote-user
+              namespace: traefik
+          services:
+            - name: navidrome
+              port: 4533
+          observability:
+            accessLogs: false
+    tls: {}
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA4QmtCTWhialMxMkdsSzF2
+            eWxZQXM1ZTAybDJ6a2I2OUpOMDEwOFVVVkVRCkdSNjZENTlvaDhXS1hmV1Q0VVVO
+            U0NVZmVHdXlPOGgwM3JRZmkzZm5JWDAKLS0tIC8yM2ZjbHh5SE0yYnRjUDQvcHZ5
+            Q0JDcVRpQ1JGWnYrZlhQVytSbEROTEUKMy36ojNNN8aUVKalOJiT9m0MPuYMtSL7
+            mp2nTwsoCCheP1wBFl51UrPC7EuIG3ImTCSM+pU6K/4q8IqQuOGfPA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1d2g7tgqpfvxulsusn3m608h60h2hne7yqwv5nh5nd24z6h0hgq0skjkhw8
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBQM21WZWlYYWMxT1FSbGl2
+            ajJlVmZsMFFmWVg3WVU2TE9hTXZIUTlRMzFFClYrWGxQNlBIOTNtSklpWi9lOFFn
+            a0l4eVVkMEVDY1g1RUkyZWV5aHVnOVUKLS0tIG4rK2RRbUp6aHhnbjRyb0Ezd2t2
+            N3pMcVZEbUx3b25FdW5GekZobjZQT2sK4SNMhYNbPoQN7rWOfi2bPr9dUT0h6jTG
+            3ZzTLqGLzJGx2O5VWcMCgHzJT2rMwgGb/ExfFRTCiMCxUrBBxOqEdg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
+    encrypted_regex: ^(data|stringData|email|dnsNames|.*(H|h)osts?|hostname|server_name|username|password|url|issuer|argocdServerAdminPassword|oidc.config|commonName|literals|.*awsAccessKeyId|.*awsSecretAccessKey|.*defaultAdminPassword|apiToken|accountId|rootPassword|replicationPassword|adminPassword|root_url|client_secret|auth_url|api_url|PIHOLE_DOMAIN|TUNNEL_DNS_UPSTREAM|customDnsEntries|securityTokenKey|emailRecipients|.*provider_url|.*redirect_url|.*accesskeyEncryption|SEMAPHORE_WEB_ROOT|token|cookieEncryption|cookieHash|^ldap|.*match|instance|X-API-KEY|credentials)$
+    lastmodified: "2026-12-20T12:53:48Z"
+    mac: ENC[AES256_GCM,data:8b1CzWe6SSt7GV/y/xyRoUq/N8IAPbjXpnSzXtYfFUmwEaTqNabiO+VXoMMJrJvbmFkyoVUdXBxyx+29N0ZWfUZAishenMqlBJMh21Lz3rlwdNMUttOCWBZcaRWQFG+JeCTLJ3ZTxin9IId7H1OjyQq/s34FDMWztDafd+d0JtI=,iv:gQbWBM3qNNEORC7etDc2YXKXxSLw4pn6krvfqVowsnM=,tag:PFOZe6UFKT2N667yR+oAtQ==,type:str]
     version: 3.13.3
