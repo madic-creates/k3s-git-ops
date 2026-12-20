@@ -29,7 +29,7 @@ helmCharts:
             value: "1"
       image:
         repository: ghcr.io/itzg/minecraft-server
-        tag: 2025.12.1-java21
+        tag: 2026.12.0-java21
         pullPolicy: IfNotPresent
         pullSecret: ""
       resources:
@@ -49,7 +49,7 @@ helmCharts:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
-                      - node02
+                      - node04
       persistence:
         #storageClass: longhorn
         dataDir:
@@ -150,6 +150,19 @@ helmCharts:
           - name: minerock
             containerPort: 19132
             protocol: UDP
+            service:
+              enabled: true
+              embedded: true
+              annotations:
+                kube-vip.io/loadbalancerIPs: "192.168.1.235"
+              type: LoadBalancer
+              port: 19132
+              loadBalancerSourceRanges: []
+              loadBalancerIP: "192.168.1.235"
+          # Geyser's built-in NetherNet signaling listens on the Bedrock port over TCP
+          - name: bedrock-signal
+            containerPort: 19132
+            protocol: TCP
             service:
               enabled: true
               embedded: true

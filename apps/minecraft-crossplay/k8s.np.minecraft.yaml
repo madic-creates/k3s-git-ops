@@ -20,6 +20,9 @@ spec:
       # Bedrock
       - port: "19132"
         protocol: UDP
+      # Bedrock signaling (NetherNet)
+      - port: "19132"
+        protocol: TCP
       # Map
       - port: "8080"
         protocol: TCP
