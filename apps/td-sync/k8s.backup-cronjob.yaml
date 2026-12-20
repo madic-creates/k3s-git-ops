@@ -56,7 +56,7 @@ spec:
             # live db/-wal/-shm triplet with restic is not atomic and can yield
             # an unrestorable snapshot.
             - name: sqlite-snapshot
-              image: forge.geekbundle.org/madic/td-sync:v0.71.1@sha256:83adb254ce24f03f7e3553008610f1414ef5fa52e29d185e6370562e964bf281
+              image: forge.geekbundle.org/madic/td-sync:v0.71.1@sha256:4f15d79b78abded8798f2623ab4f3c3185524ccf2ff638818658b7a5f464fd07
               imagePullPolicy: IfNotPresent
               command:
                 - /bin/sh
