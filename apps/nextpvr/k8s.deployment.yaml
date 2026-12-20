@@ -29,7 +29,7 @@ spec:
           - svc.cluster.local # Default search domain
       containers:
         - name: nextpvr
-          image: nextpvr/nextpvr_amd64:latest@sha256:4e11bbe0071a3cf9f010a6681e29c2af61efbf17b9d615edffcd77fda3d22714
+          image: nextpvr/nextpvr_amd64:latest@sha256:27966513c0441ffe8a91334ef303813ab73d999ad3b4f36341d8c47556b7ce37
           volumeMounts:
             - name: config-vol
               mountPath: /config
