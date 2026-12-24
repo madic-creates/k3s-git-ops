@@ -23,7 +23,7 @@ spec:
       containers:
         - name: mcp-memory-service
           # "slim" = CPU-only image with sqlite-vec + ONNX embeddings.
-          image: doobidoo/mcp-memory-service:13.5.0-slim@sha256:5caecc66f934cf1f1a3f6f44341add984be808447b4c388d0aee6d6bd328d32e
+          image: doobidoo/mcp-memory-service:13.6.0-slim@sha256:b534453b2345ac2ac9aae069bcb5375abb659b9ba2576d94a57ff5767108a45b
           env:
             # HTTP/REST API mode (see tools/docker/docker-entrypoint-unified.sh).
             - name: MCP_MODE
