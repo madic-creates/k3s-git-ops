@@ -20,3 +20,7 @@ configMapGenerator:
     files:
       - extensions/StashScan/main.py
       - extensions/StashScan/manifest.json
+  - name: nzbget-category-from-nzb
+    files:
+      - extensions/CategoryFromNzb/main.py
+      - extensions/CategoryFromNzb/manifest.json

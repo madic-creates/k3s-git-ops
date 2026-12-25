@@ -1,0 +1,33 @@
+{
+  "main": "main.py",
+  "name": "CategoryFromNzb",
+  "homepage": "https://github.com/madic-creates/k3s-git-ops",
+  "kind": "SCAN",
+  "displayName": "Category From NZB",
+  "version": "1.0.0",
+  "nzbgetMinVersion": "23",
+  "author": "k3s-git-ops",
+  "license": "MIT",
+  "about": "Sets the category of NZBs added without one from the indexer category stored in the NZB file.",
+  "queueEvents": "",
+  "requirements": [],
+  "description": [
+    "Deployed from Git as a ConfigMap, changes made in the extension manager are lost.",
+    "Only acts on NZBs without a category, so Sonarr, Radarr and RSS feeds are not affected."
+  ],
+  "options": [
+    {
+      "name": "Mapping",
+      "displayName": "Mapping",
+      "value": "XXX*=XXX, Movies*=Movies, TV*=tv, Audio*=Music",
+      "description": [
+        "Comma separated pattern=category pairs, first match wins.",
+        "Patterns match the indexer category case-insensitively, e.g. 'TV > HD', with * and ? as wildcards."
+      ],
+      "select": []
+    }
+  ],
+  "commands": [],
+  "sections": [],
+  "taskTime": ""
+}

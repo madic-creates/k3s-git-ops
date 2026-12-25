@@ -57,6 +57,9 @@ spec:
           - name: stash-scan
             mountPath: /app/nzbget/scripts/StashScan
             readOnly: true
+          - name: category-from-nzb
+            mountPath: /app/nzbget/scripts/CategoryFromNzb
+            readOnly: true
           - name: video
             mountPath: /vol_raidz1/video
           - name: music
@@ -75,6 +78,9 @@ spec:
         - name: stash-scan
           configMap:
             name: nzbget-stash-scan
+        - name: category-from-nzb
+          configMap:
+            name: nzbget-category-from-nzb
         - name: video
           hostPath:
             path: /vol_raidz1/video
