@@ -84,6 +84,10 @@ configMap:
               policy: bypass
               resources:
                 - ^/favicon.*$
+            - domain: ENC[AES256_GCM,data:gEju6wyRvgGii2OCtA8H/ql9Sv4V5E/f8bxNCfE2xw==,iv:tHQ7sz0AWcLLEjvngeoV0O2hIV3yctfdzPUQjmBNMgY=,tag:tFPeXj2gZ5kU+cq83JtshQ==,type:str]
+              policy: bypass
+              resources:
+                - ^/getnzb/api/.*$
             - domain:
                 - ENC[AES256_GCM,data:Z9uNxHSbYSAVqkcNY2a4wTbIoXEq8w==,iv:rGnj0K9U0nInh2Drr5QrOby/GMmeH+fXqovr4w1U20I=,tag:Titf7jQ0jR3YWuap6M0awQ==,type:str]
                 - ENC[AES256_GCM,data:AQ5cNDQd9YCn3pEAVEE8pYfXavouqvEeZ1MG,iv:KVo+nZSXupKorgZLmSWbOXgEWLi/V08sAK+kKNo8fxU=,tag:I9O82qBAUJ9MofvtChI2mg==,type:str]
@@ -374,6 +378,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1q522xtgjrmvr43w7um5rh02ta3yfns635680hz4m7uhw0nfqj5zqgxnz27
     encrypted_regex: ^(value|domain|subdomain|default_redirection_url|base_dn|user|secret|sender|redirect_uris|client_secret|authelia_url)$
-    lastmodified: "2026-12-13T22:41:49Z"
-    mac: ENC[AES256_GCM,data:qSDUYTgenEiBx8xZPOed383jWmK6kMiYwmHZYIv8PksRptn/EXqhWAIlF+EG5Gce+HFIxyI77lylE4tOZq2dbjCPNfLn+G+vTRJWGg+e2B6YvIJae7GOkN8RbR1ELzu25AOFwyUO3CmYnDcwA4/O+P5BPlCGEC5BCm4zWFmUVrw=,iv:ZjhmieakulMjKJFuD397OyZ61NzN+zhshHv5RKamLo0=,tag:ERnDnZ+YK3CeXHJBGXXFjw==,type:str]
+    lastmodified: "2026-12-25T07:39:20Z"
+    mac: ENC[AES256_GCM,data:CI3fanwB8lrDEF+9FrnOXP4glVEG9P/TZSn+QO5m0HHx/vGup/FFxupxtXPjgXCMQcpy/XKGnWYbLXWUR98htbbr+eTr2JSuMPVR9O26lc/DcLlxG40dA66WNZi73gw6ZZv3UozevCMyUkT/9BhXruZ8rcf8S7mq7DhieD/41Lc=,iv:TZcdvsgZ6OfE/qin433qffcdeIjdozB1ljUFRGVQ8Ds=,tag:q0M4hbpEOUjicgcQlhiosQ==,type:str]
     version: 3.13.3

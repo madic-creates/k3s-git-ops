@@ -86,6 +86,19 @@ spec:
     - ports:
       - port: "5076"
         protocol: TCP
+  # NZB URLs handed over by nzb360 point at the NZBHydra2 ingress. Cilium
+  # translates the Traefik VIP to the Traefik pods, so allow the
+  # web239/websecure239 entrypoints.
+  - toEndpoints:
+    - matchLabels:
+        k8s:app.kubernetes.io/instance: traefik-kube-system
+        k8s:io.kubernetes.pod.namespace: kube-system
+    toPorts:
+    - ports:
+      - port: "8010"
+        protocol: TCP
+      - port: "8444"
+        protocol: TCP
   # StashScan extension: trigger scan and identify after a download
   - toEndpoints:
     - matchLabels:
